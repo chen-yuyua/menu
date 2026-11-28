@@ -43,7 +43,15 @@ button.small{min-height:36px;padding:6px 12px;font-size:.85rem;flex:none}
 
 .boardbox{position:relative;width:100%;width:min(100%,max(280px,calc(100vh - 300px)));width:min(100%,max(280px,calc(100dvh - 300px)));margin-inline:auto;max-width:100%;aspect-ratio:1/1;border-radius:6px;
   background:linear-gradient(135deg,var(--wood-1),var(--wood-2));box-shadow:0 6px 18px rgba(0,0,0,.22);touch-action:manipulation}
-#board{width:100%;height:100%;display:block;cursor:pointer;user-select:none;-webkit-user-select:none}
+#board,#board3d{width:100%;height:100%;display:block;cursor:pointer;user-select:none;-webkit-user-select:none}
+#board3d{display:none;touch-action:manipulation}
+.boardbox.is3d{background:none;box-shadow:none}
+.boardbox.is3d.tilt{aspect-ratio:1/0.8}
+.boardbox.is3d #board{display:none}
+.boardbox.is3d #board3d{display:block}
+.statrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.statrow .status{min-width:0}
+.statrow button{min-height:34px;padding:4px 12px;font-size:.8rem}
 
 .status{display:flex;align-items:center;gap:10px;min-height:1.8em;font-weight:500;font-size:.92rem}
 .status .spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:sp 0.9s linear infinite;flex:none}
@@ -95,8 +103,8 @@ legend{font-size:.78rem;color:var(--muted);letter-spacing:.06em;margin-bottom:4p
     <div class="pl" id="plW"><span class="dot w"></span><div style="min-width:0"><div class="nm" id="nmW">Claude</div><div class="sub" id="subW">提子 0</div></div></div>
   </div>
 
-  <div class="status" id="status" aria-live="polite"></div>
-  <div class="boardbox"><svg id="board" role="img" aria-label="圍棋棋盤"></svg></div>
+  <div class="statrow"><div class="status" id="status" aria-live="polite"></div><button class="small" id="btnView" hidden>俯視</button></div>
+  <div class="boardbox"><canvas id="board3d" role="img" aria-label="圍棋棋盤（3D）"></canvas><svg id="board" role="img" aria-label="圍棋棋盤"></svg></div>
   <div class="say" id="say"><b>Claude</b><span id="sayText">準備好了，請落子。點一下棋盤會先出現預覽，再點同一點或按「落子」確定。</span></div>
 
   <section class="sheet" id="scoreSheet" hidden>
@@ -166,6 +174,7 @@ legend{font-size:.78rem;color:var(--muted);letter-spacing:.06em;margin-bottom:4p
   </section>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (() => {
 const LET = "ABCDEFGHJKLMNOPQRST";
@@ -423,7 +432,7 @@ function click(){
 
 /* ---------- 畫面 ---------- */
 const C=40, M=34;
-function render(){
+function drawSVG(sc,deadSet){
   const n=S.size, W=(n-1)*C+M*2, svg=$("board");
   svg.setAttribute("viewBox",`0 0 ${W} ${W}`);
   const P=i=>[M+(i%n)*C, M+((i/n)|0)*C];
@@ -437,7 +446,6 @@ function render(){
   h+=`<g font-family="IBM Plex Mono,monospace" font-size="12" fill="#5b4220" text-anchor="middle">`;
   for (let k=0;k<n;k++){ const p=M+k*C; h+=`<text x="${p}" y="${M-20}">${LET[k]}</text><text x="${p}" y="${W-M+28}">${LET[k]}</text><text x="${M-22}" y="${p+4}">${n-k}</text><text x="${W-M+22}" y="${p+4}">${n-k}</text>`; }
   h+=`</g>`;
-  const deadSet=new Set(S.dead), sc=(S.phase!=="play")?scoreNow(deadSet):null;
   for (let i=0;i<n*n;i++){ const v=S.board[i]; if(!v) continue; const [x,y]=P(i), d=deadSet.has(i)&&S.phase!=="play";
     h+=`<circle cx="${x+1.2}" cy="${y+1.8}" r="18.6" fill="rgba(0,0,0,.28)"/>`;
     h+=`<circle cx="${x}" cy="${y}" r="18.6" fill="url(#${v===1?"gb":"gw"})" ${v===2?'stroke="#9c998f" stroke-width=".8"':''} ${d?'opacity=".45"':''}/>`;
@@ -448,6 +456,145 @@ function render(){
   if (S.last>=0 && S.board[S.last]){ const [x,y]=P(S.last); h+=`<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="${S.board[S.last]===1?"#fff":"#111"}" stroke-width="2.4"/>`; }
   if (pending>=0 && S.phase==="play"){ const [x,y]=P(pending); h+=`<circle cx="${x}" cy="${y}" r="18.6" fill="url(#${S.human===1?"gb":"gw"})" opacity=".55"/><circle cx="${x}" cy="${y}" r="4" fill="#d23b1e"/>`; }
   svg.innerHTML=h;
+}
+/* ---------- 3D 棋盤（three.js） ---------- */
+const G3={ok:false,n:0,stones:[],anim:[],raf:0};
+let VIEW="tilt"; try{ VIEW=localStorage.getItem(KEY+"-view")||"tilt"; }catch(e){}
+const TOP=0.6, STONE_R=0.47, STONE_H=0.44;   // 棋盤厚度一半、棋子半徑與壓扁比例
+function init3D(){
+  if (!window.THREE) return false;
+  try{
+    const T=THREE, cv=$("board3d");
+    const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+    r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    r.outputEncoding=T.sRGBEncoding; r.shadowMap.enabled=true; r.shadowMap.type=T.PCFSoftShadowMap;
+    const scene=new T.Scene(), cam=new T.PerspectiveCamera(26,1,0.1,300);
+    scene.add(new T.HemisphereLight(0xfff6e8,0x5a4630,0.55));
+    const sun=new T.DirectionalLight(0xfff2dc,0.85); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+    sun.shadow.bias=-0.0006; sun.shadow.radius=4; scene.add(sun); scene.add(sun.target);
+    const fill=new T.DirectionalLight(0xdfe8ff,0.25); fill.position.set(8,6,10); scene.add(fill);
+    const geo=new T.SphereGeometry(STONE_R,40,20); geo.scale(1,STONE_H,1);
+    const mat=(c,ro,o)=>new T.MeshStandardMaterial({color:c,roughness:ro,metalness:0,transparent:o<1,opacity:o});
+    Object.assign(G3,{T,r,scene,cam,sun,geo,ok:true,
+      mB:mat(0x0b0b0b,0.26,1), mW:mat(0xf3f1ea,0.28,1), mBd:mat(0x141414,0.4,0.4), mWd:mat(0xf3f1ea,0.4,0.4),
+      mBg:mat(0x141414,0.4,0.5), mWg:mat(0xf3f1ea,0.4,0.55),
+      red:new T.MeshBasicMaterial({color:0xd23b1e}), ink:new T.MeshBasicMaterial({color:0x111111}), chalk:new T.MeshBasicMaterial({color:0xf6f4ee}),
+      ray:new T.Raycaster(), plane:new T.Plane(new T.Vector3(0,1,0),-TOP)});
+    new ResizeObserver(()=>{ size3D(); }).observe(cv.parentElement);
+    document.querySelector(".boardbox").classList.add("is3d");
+    return true;
+  }catch(e){ G3.ok=false; return false; }
+}
+// 木紋與格線畫成棋盤表面的貼圖
+function boardTexture(n,L,M){
+  const px=n===19?2048:1536, u=px/L, c=document.createElement("canvas"); c.width=c.height=px;
+  const g=c.getContext("2d");
+  const grd=g.createLinearGradient(0,0,px,px); grd.addColorStop(0,"#dcb36a"); grd.addColorStop(1,"#c8954c");
+  g.fillStyle=grd; g.fillRect(0,0,px,px);
+  let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for (let k=0;k<160;k++){ const y0=rnd()*px, a=4+rnd()*14, f=0.002+rnd()*0.004, ph=rnd()*6;
+    g.strokeStyle=`rgba(${120+rnd()*40|0},${70+rnd()*30|0},20,${0.04+rnd()*0.08})`; g.lineWidth=1+rnd()*3; g.beginPath();
+    for (let x=0;x<=px;x+=16){ const y=y0+Math.sin(x*f+ph)*a; x?g.lineTo(x,y):g.moveTo(x,y); } g.stroke(); }
+  const P=k=>(M+k)*u;
+  g.strokeStyle="#3a2810"; g.lineWidth=Math.max(2,u*0.035);
+  for (let k=0;k<n;k++){ g.beginPath(); g.moveTo(P(0),P(k)); g.lineTo(P(n-1),P(k)); g.moveTo(P(k),P(0)); g.lineTo(P(k),P(n-1)); g.stroke(); }
+  g.lineWidth=u*0.07; g.strokeRect(P(0),P(0),P(n-1)-P(0),P(n-1)-P(0));
+  g.fillStyle="#3a2810";
+  const stars=n===19?[3,9,15]:n===13?[3,6,9]:[2,4,6];
+  for (const sy of stars) for (const sx of stars){ if(n===9&&(sx===4)!==(sy===4)) continue; g.beginPath(); g.arc(P(sx),P(sy),u*0.1,0,Math.PI*2); g.fill(); }
+  g.fillStyle="#5b4220"; g.font=`600 ${u*0.34|0}px ui-monospace,Menlo,monospace`; g.textAlign="center"; g.textBaseline="middle";
+  for (let k=0;k<n;k++){ g.fillText(LET[k],P(k),P(0)-u*0.62); g.fillText(LET[k],P(k),P(n-1)+u*0.62);
+    g.fillText(n-k,P(0)-u*0.62,P(k)); g.fillText(n-k,P(n-1)+u*0.62,P(k)); }
+  const t=new G3.T.CanvasTexture(c); t.encoding=G3.T.sRGBEncoding; t.anisotropy=G3.r.capabilities.getMaxAnisotropy();
+  return t;
+}
+function build3D(n){
+  const T=G3.T; if (G3.root) { G3.scene.remove(G3.root); }
+  const M=1.05, L=n-1+M*2, root=new T.Group(); G3.root=root; G3.n=n; G3.L=L; G3.stones=Array(n*n).fill(null);
+  const side=new T.MeshStandardMaterial({color:0xb8853f,roughness:0.6});
+  const body=new T.Mesh(new T.BoxGeometry(L,TOP*2,L),side); body.receiveShadow=true; body.castShadow=true; root.add(body);
+  const top=new T.Mesh(new T.PlaneGeometry(L,L),new T.MeshStandardMaterial({map:boardTexture(n,L,M),roughness:0.55}));
+  top.rotation.x=-Math.PI/2; top.position.y=TOP+0.001; top.receiveShadow=true; root.add(top);
+  // 桌面上的影子
+  const floor=new T.Mesh(new T.PlaneGeometry(L*3,L*3),new T.ShadowMaterial({opacity:0.22})); floor.rotation.x=-Math.PI/2; floor.position.y=-TOP; floor.receiveShadow=true; root.add(floor);
+  G3.marks=new T.Group(); root.add(G3.marks);
+  G3.scene.add(root);
+  const s=G3.sun; s.position.set(-L*0.45,L*1.1,L*0.35); s.target.position.set(0,0,0);
+  Object.assign(s.shadow.camera,{left:-L,right:L,top:L,bottom:-L,near:1,far:L*4}); s.shadow.camera.updateProjectionMatrix();
+  size3D();
+}
+const wpos=i=>{ const n=G3.n; return [(i%n)-(n-1)/2, ((i/n)|0)-(n-1)/2]; };
+function size3D(){
+  if (!G3.ok||!G3.n) return;
+  const cv=$("board3d"); cv.parentElement.classList.toggle("tilt",VIEW==="tilt");
+  const w=cv.parentElement.clientWidth, h=cv.parentElement.clientHeight; if(!w||!h) return;
+  G3.r.setSize(w,h,false); const cam=G3.cam; cam.aspect=w/h;
+  // 立體：斜看約 30 度；俯視：正上方
+  const tilt=VIEW==="tilt"?0.62:0.0, half=G3.L/2;
+  const pts=[]; for (const sx of [-1,1]) for (const sz of [-1,1]) pts.push(new G3.T.Vector3(sx*half,TOP,sz*half), new G3.T.Vector3(sx*half,-TOP,sz*half));
+  // 找出剛好放得下整塊棋盤的距離，再把棋盤畫面置中
+  cam.clearViewOffset();
+  const place=d=>{ cam.position.set(0,d*Math.cos(tilt),d*Math.sin(tilt)); cam.lookAt(0,0,0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    let x=0,y0=1e9,y1=-1e9; for(const p of pts){ const q=p.clone().project(cam); x=Math.max(x,Math.abs(q.x)); y0=Math.min(y0,q.y); y1=Math.max(y1,q.y); }
+    return {x,y0,y1}; };
+  let lo=5,hi=300;
+  for (let k=0;k<30;k++){ const d=(lo+hi)/2, b=place(d); (b.x<0.97&&b.y1-b.y0<1.94)?hi=d:lo=d; }
+  const b=place(hi), cy=(b.y0+b.y1)/2;
+  cam.setViewOffset(w,h,0,-cy*h/2,w,h);
+  frame();
+}
+function frame(){ if(!G3.raf) G3.raf=requestAnimationFrame(loop); }
+function loop(t){
+  G3.raf=0; let more=false;
+  for (const a of G3.anim){ const k=Math.min(1,(t-(a.t0||(a.t0=t)))/180); a.m.position.y=a.y+(1-k*k)*1.2; if(k<1) more=true; }
+  if (!more) G3.anim=[];
+  G3.r.render(G3.scene,G3.cam); if (more) frame();
+}
+function draw3D(sc,deadSet){
+  const T=G3.T, n=S.size; if (G3.n!==n) build3D(n);
+  const y0=TOP+STONE_R*STONE_H, reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for (let i=0;i<n*n;i++){
+    const v=S.board[i]; let m=G3.stones[i];
+    if (!v){ if(m){ G3.root.remove(m); G3.stones[i]=null; } continue; }
+    if (!m || m.userData.c!==v){
+      if (m) G3.root.remove(m);
+      m=new T.Mesh(G3.geo,v===1?G3.mB:G3.mW); const [x,z]=wpos(i);
+      m.position.set(x+(Math.random()-.5)*0.04,y0,z+(Math.random()-.5)*0.04); m.rotation.y=Math.random()*6;
+      m.castShadow=true; m.receiveShadow=true; m.userData.c=v; G3.root.add(m); G3.stones[i]=m;
+      if (G3.live && i===S.last && !reduce) G3.anim.push({m,y:y0});
+    }
+    const d=deadSet.has(i)&&S.phase!=="play";
+    m.material = v===1?(d?G3.mBd:G3.mB):(d?G3.mWd:G3.mW); m.castShadow=!d;
+  }
+  G3.live=true;
+  // 標記：最後一手、死子、地、預覽
+  const mk=G3.marks; while(mk.children.length) mk.remove(mk.children[0]);
+  const ringGeo=G3.ringGeo||(G3.ringGeo=new T.TorusGeometry(0.16,0.035,8,32));
+  if (S.last>=0 && S.board[S.last]){ const [x,z]=wpos(S.last), r=new T.Mesh(ringGeo,S.board[S.last]===1?G3.chalk:G3.ink);
+    r.rotation.x=Math.PI/2; r.position.set(x,TOP+STONE_R*STONE_H*2+0.01,z); mk.add(r); }
+  if (sc){
+    const sq=G3.sqGeo||(G3.sqGeo=new T.BoxGeometry(0.3,0.04,0.3)), bar=G3.barGeo||(G3.barGeo=new T.BoxGeometry(0.5,0.03,0.08));
+    for (let i=0;i<n*n;i++){ const [x,z]=wpos(i);
+      if (deadSet.has(i)&&S.board[i]) for (const a of [1,-1]){ const b=new T.Mesh(bar,G3.red); b.rotation.y=a*Math.PI/4; b.position.set(x,TOP+STONE_R*STONE_H*2+0.02,z); mk.add(b); }
+      const t=sc.terr[i]; if(!t||(S.board[i]&&!deadSet.has(i))) continue;
+      const q=new T.Mesh(sq,t===1?G3.ink:G3.chalk); q.position.set(x,TOP+(S.board[i]?STONE_R*STONE_H*2+0.03:0.02),z); mk.add(q); }
+  }
+  if (pending>=0 && S.phase==="play"){ const [x,z]=wpos(pending);
+    const g=new T.Mesh(G3.geo,S.human===1?G3.mBg:G3.mWg); g.position.set(x,y0,z); mk.add(g);
+    const dot=new T.Mesh(G3.dotGeo||(G3.dotGeo=new T.CylinderGeometry(0.09,0.09,0.03,20)),G3.red); dot.position.set(x,TOP+STONE_R*STONE_H*2+0.01,z); mk.add(dot); }
+  frame();
+}
+function pick3D(ev){
+  const cv=$("board3d"), r=cv.getBoundingClientRect(), T=G3.T;
+  const v=new T.Vector2(((ev.clientX-r.left)/r.width)*2-1, -((ev.clientY-r.top)/r.height)*2+1);
+  G3.ray.setFromCamera(v,G3.cam); const p=new T.Vector3(); if(!G3.ray.ray.intersectPlane(G3.plane,p)) return -1;
+  const n=G3.n, x=Math.round(p.x+(n-1)/2), y=Math.round(p.z+(n-1)/2);
+  return (x<0||y<0||x>=n||y>=n) ? -1 : y*n+x;
+}
+
+function render(){
+  const n=S.size, deadSet=new Set(S.dead), sc=(S.phase!=="play")?scoreNow(deadSet):null;
+  if (G3.ok) draw3D(sc,deadSet); else drawSVG(sc,deadSet);
 
   const jk=S.rule==="jk";
   $("rule").textContent=`${n}路 / ${jk?"日韓規則":"中國規則"} / 貼${S.komi}目`;
@@ -505,10 +652,14 @@ function setRetry(on){ $("ctrlRetry").hidden=!on; fitDock(); }
 function ask(text,fn){ confirmAct=fn; setStatus(text); $("ctrlConfirm").hidden=false; $("ctrlPlay").hidden=true; fitDock(); }
 
 /* ---------- 操作 ---------- */
-$("board").addEventListener("click", ev=>{
+function pickSVG(ev){
   const svg=$("board"), r=svg.getBoundingClientRect(), n=S.size, W=(n-1)*C+M*2;
   const x=Math.round(((ev.clientX-r.left)/r.width*W - M)/C), y=Math.round(((ev.clientY-r.top)/r.height*W - M)/C);
-  if (x<0||y<0||x>=n||y>=n) return; const i=y*n+x;
+  return (x<0||y<0||x>=n||y>=n) ? -1 : y*n+x;
+}
+document.querySelector(".boardbox").addEventListener("click", ev=>{
+  if (ev.target.closest("button")) return;
+  const i = G3.ok ? pick3D(ev) : pickSVG(ev); if (i<0) return;
   if (S.phase==="score"){ if(!S.board[i]) return; const g=group(S.board,i).stones, d=new Set(S.dead), on=!d.has(i);
     // 同色相連且被同一片空地包圍的棋子一起切換
     g.forEach(s=>on?d.add(s):d.delete(s)); S.dead=[...d]; save(); render(); return; }
@@ -525,6 +676,7 @@ function placeMove(){
   S.comment=S.comment; render(); nextTurn();
 }
 $("btnPlace").onclick=placeMove;
+$("btnView").onclick=()=>{ VIEW=VIEW==="tilt"?"top":"tilt"; try{localStorage.setItem(KEY+"-view",VIEW);}catch(e){} $("btnView").textContent=VIEW==="tilt"?"俯視":"立體"; size3D(); };
 $("btnPass").onclick=()=>ask("確定要停一手嗎？",()=>{ commit(-1,S.human); render(); nextTurn(); });
 $("btnResign").onclick=()=>ask("確定要認輸嗎？",()=>{ abortThink(); S.phase="over"; S.result=`你認輸，${name(3-S.human)}（${S.engine==="local"?"本機程式":"Claude"}）中盤勝`; save(); render(); });
 $("btnYes").onclick=()=>{ const f=confirmAct; confirmAct=null; f&&f(); render(); };
@@ -556,6 +708,7 @@ $("btnStart").onclick=()=>{
 
 /* ---------- 啟動 ---------- */
 function start(data){
+  if (init3D()){ $("btnView").hidden=false; $("btnView").textContent=VIEW==="tilt"?"俯視":"立體"; }
   if (!load(data && data.S)) newGame(19,1,"default","jk");
   render();
   getSample();
