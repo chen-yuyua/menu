@@ -25,10 +25,12 @@ html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   -webkit-tap-highlight-color:transparent}
-.wrap{max-width:640px;margin:0 auto;padding-block:12px 28px;display:flex;flex-direction:column;gap:12px}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-family:var(--f-display);font-size:1.45rem;margin:0;letter-spacing:.04em;text-wrap:balance}
-.rule{font-size:.78rem;color:var(--muted);letter-spacing:.04em}
+.wrap{max-width:640px;margin:0 auto;padding-block:8px calc(var(--dock-h,76px) + 16px);display:flex;flex-direction:column;gap:8px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-family:var(--f-display);font-size:1.2rem;margin:0;letter-spacing:.04em;white-space:nowrap}
+.hright{display:flex;align-items:center;gap:8px;min-width:0}
+.rule{font-size:.72rem;color:var(--muted);letter-spacing:.02em;text-align:right}
+button.small{min-height:36px;padding:6px 12px;font-size:.85rem;flex:none}
 
 .players{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pl{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);min-width:0}
@@ -39,15 +41,15 @@ h1{font-family:var(--f-display);font-size:1.45rem;margin:0;letter-spacing:.04em;
 .pl .nm{font-weight:700;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl .sub{font-size:.75rem;color:var(--muted);font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 
-.boardbox{position:relative;width:100%;max-width:100%;aspect-ratio:1/1;border-radius:6px;
+.boardbox{position:relative;width:100%;width:min(100%,max(280px,calc(100vh - 300px)));width:min(100%,max(280px,calc(100dvh - 300px)));margin-inline:auto;max-width:100%;aspect-ratio:1/1;border-radius:6px;
   background:linear-gradient(135deg,var(--wood-1),var(--wood-2));box-shadow:0 6px 18px rgba(0,0,0,.22);touch-action:manipulation}
 #board{width:100%;height:100%;display:block;cursor:pointer;user-select:none;-webkit-user-select:none}
 
-.status{display:flex;align-items:center;gap:10px;min-height:2.2em;font-weight:500}
+.status{display:flex;align-items:center;gap:10px;min-height:1.8em;font-weight:500;font-size:.92rem}
 .status .spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:sp 0.9s linear infinite;flex:none}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.status .spin{animation:none}}
-.say{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.92rem;min-height:1.5em}
+.say{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.9rem;min-height:1.5em}
 .say b{font-family:var(--f-display);margin-right:6px;color:var(--accent)}
 .note{font-size:.8rem;color:var(--warn)}
 
@@ -72,12 +74,20 @@ legend{font-size:.78rem;color:var(--muted);letter-spacing:.06em;margin-bottom:4p
 .score{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:.88rem;display:grid;grid-template-columns:auto 1fr;gap:2px 14px}
 .result{font-family:var(--f-display);font-size:1.15rem}
 .foot{font-size:.75rem;color:var(--muted)}
+/* 固定在畫面底部的操作列，不用上下捲動 */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);
+  box-shadow:0 -4px 14px rgba(0,0,0,.08);
+  padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.dockin{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(10,14,12,.5);overflow-y:auto;
+  padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.overlay .sheet{max-width:520px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 </style>
 
 <div class="wrap">
   <header>
     <h1>Claude 圍棋對局</h1>
-    <span class="rule" id="rule">19路 / 日韓規則 / 貼6.5目</span>
+    <div class="hright"><span class="rule" id="rule">19路 / 日韓規則 / 貼6.5目</span><button class="small" id="btnNew">新對局</button></div>
   </header>
 
   <div class="players">
@@ -85,12 +95,22 @@ legend{font-size:.78rem;color:var(--muted);letter-spacing:.06em;margin-bottom:4p
     <div class="pl" id="plW"><span class="dot w"></span><div style="min-width:0"><div class="nm" id="nmW">Claude</div><div class="sub" id="subW">提子 0</div></div></div>
   </div>
 
-  <div class="boardbox"><svg id="board" role="img" aria-label="圍棋棋盤"></svg></div>
-
   <div class="status" id="status" aria-live="polite"></div>
+  <div class="boardbox"><svg id="board" role="img" aria-label="圍棋棋盤"></svg></div>
   <div class="say" id="say"><b>Claude</b><span id="sayText">準備好了，請落子。點一下棋盤會先出現預覽，再點同一點或按「落子」確定。</span></div>
-  <div class="note" id="note" hidden></div>
 
+  <section class="sheet" id="scoreSheet" hidden>
+    <h2 id="scoreTitle">計算勝負</h2>
+    <div class="foot" id="scoreHint">雙方都停一手，對局結束。已自動推測死子（打叉的棋子），點擊棋子可切換死活，確認後計分。</div>
+    <div class="score" id="scoreTable"></div>
+    <div class="result" id="resultText"></div>
+  </section>
+
+<p class="foot" id="foot"></p>
+</div>
+
+<div class="dock" id="dock"><div class="dockin">
+  <div class="note" id="note" hidden></div>
   <div class="ctrl" id="ctrlPlay">
     <button class="pri" id="btnPlace" disabled>落子</button>
     <button id="btnPass">停一手</button>
@@ -108,21 +128,14 @@ legend{font-size:.78rem;color:var(--muted);letter-spacing:.06em;margin-bottom:4p
     <button class="pri" id="btnYes">確定</button>
     <button id="btnNo">取消</button>
   </div>
+  <div class="row" id="scoreBtns" hidden>
+    <button class="pri" id="btnScore">確認計分</button>
+    <button id="btnResume">回到對局</button>
+  </div>
+</div></div>
 
-  <section class="sheet" id="scoreSheet" hidden>
-    <h2 id="scoreTitle">計算勝負</h2>
-    <div class="foot" id="scoreHint">雙方都停一手，對局結束。已自動推測死子（打叉的棋子），點擊棋子可切換死活，確認後計分。</div>
-    <div class="score" id="scoreTable"></div>
-    <div class="result" id="resultText"></div>
-    <div class="row" id="scoreBtns">
-      <button class="pri" id="btnScore">確認計分</button>
-      <button id="btnResume">回到對局</button>
-    </div>
-  </section>
-
-  <div class="row"><button id="btnNew">新對局</button></div>
-
-  <section class="sheet" id="setup" hidden>
+<div class="overlay" id="setup" hidden>
+  <section class="sheet" role="dialog" aria-label="新對局設定">
     <h2>新對局設定</h2>
     <fieldset><legend>棋盤</legend>
       <div class="seg">
@@ -151,8 +164,6 @@ legend{font-size:.78rem;color:var(--muted);letter-spacing:.06em;margin-bottom:4p
       <button id="btnCancelSetup">取消</button>
     </div>
   </section>
-
-  <p class="foot" id="foot"></p>
 </div>
 
 <script>
@@ -468,7 +479,9 @@ function render(){
   $("ctrlThink").hidden = !(busy && S.engine==="claude");
   $("ctrlConfirm").hidden = !confirmAct;
   if (S.phase!=="play") $("ctrlRetry").hidden=true;
+  requestAnimationFrame(fitDock);
 
+  $("scoreBtns").hidden = S.phase!=="score" || !!confirmAct;
   const ss=$("scoreSheet"); ss.hidden = S.phase==="play";
   if (sc){
     const fmt=x=>Number.isInteger(x)?x:x.toFixed(1);
@@ -477,17 +490,19 @@ function render(){
       : `<span>黑（${nmFor(1)}）</span><span>棋子 ${sc.sb} ＋ 地 ${sc.tb} ＝ ${fmt(sc.black)}</span><span>白（${nmFor(2)}）</span><span>棋子 ${sc.sw} ＋ 地 ${sc.tw} ＋ 貼 ${S.komi} ＝ ${fmt(sc.white)}</span>`;
   } else $("scoreTable").innerHTML="";
   if (S.phase==="over"){
-    $("scoreTitle").textContent="對局結果"; $("scoreHint").hidden=true; $("scoreBtns").hidden=true;
+    $("scoreTitle").textContent="對局結果"; $("scoreHint").hidden=true;
     $("resultText").textContent=S.result;
     if (S.result.includes("認輸")) $("scoreTable").innerHTML="";
-  } else { $("scoreTitle").textContent="計算勝負"; $("scoreHint").hidden=false; $("scoreBtns").hidden=false;
+  } else { $("scoreTitle").textContent="計算勝負"; $("scoreHint").hidden=false;
     $("resultText").textContent= sc ? "目前推算："+resultText(sc) : ""; }
 }
+function fitDock(){ document.documentElement.style.setProperty("--dock-h", $("dock").offsetHeight+"px"); }
+window.addEventListener("resize", fitDock);
 function setStatus(t,spin){ $("status").innerHTML = (spin?'<span class="spin"></span>':'')+'<span></span>'; $("status").lastChild.textContent=t; }
-function showNote(t){ $("note").textContent=t; $("note").hidden=false; }
-function hideNote(){ $("note").hidden=true; }
-function setRetry(on){ $("ctrlRetry").hidden=!on; }
-function ask(text,fn){ confirmAct=fn; setStatus(text); $("ctrlConfirm").hidden=false; $("ctrlPlay").hidden=true; }
+function showNote(t){ $("note").textContent=t; $("note").hidden=false; fitDock(); }
+function hideNote(){ $("note").hidden=true; fitDock(); }
+function setRetry(on){ $("ctrlRetry").hidden=!on; fitDock(); }
+function ask(text,fn){ confirmAct=fn; setStatus(text); $("ctrlConfirm").hidden=false; $("ctrlPlay").hidden=true; fitDock(); }
 
 /* ---------- 操作 ---------- */
 $("board").addEventListener("click", ev=>{
@@ -527,7 +542,8 @@ $("btnLocal").onclick=()=>{ hideNote(); setRetry(false); playLocal(); };
 $("btnScore").onclick=()=>{ const sc=scoreNow(new Set(S.dead)); S.phase="over"; S.result=resultText(sc);
   const d=sc.black-sc.white, win=d>0?1:2; S.result += win===S.human ? "　恭喜你獲勝！" : (S.engine==="local"?"　本機程式獲勝":"　Claude 獲勝"); save(); render(); };
 $("btnResume").onclick=()=>{ S.phase="play"; S.passes=0; S.dead=[]; save(); render(); nextTurn(); };
-$("btnNew").onclick=()=>{ $("setup").hidden=false; $("setup").scrollIntoView({behavior:"smooth",block:"start"}); };
+$("btnNew").onclick=()=>{ $("setup").hidden=false; $("btnStart").focus({preventScroll:true}); };
+$("setup").addEventListener("click", e=>{ if(e.target===$("setup")) $("setup").hidden=true; });
 $("btnCancelSetup").onclick=()=>{ $("setup").hidden=true; };
 $("btnStart").onclick=()=>{
   abortThink(); confirmAct=null; setRetry(false); hideNote();
@@ -535,7 +551,7 @@ $("btnStart").onclick=()=>{
         tier=document.querySelector('input[name=tier]:checked').value, rule=document.querySelector('input[name=rule]:checked').value;
   newGame(sz,col,tier,rule); if (sampleFn===null) S.engine="local";
   S.comment = col===1 ? "請先下。" : "我先下了。";
-  $("setup").hidden=true; save(); render(); window.scrollTo({top:0,behavior:"smooth"}); nextTurn();
+  $("setup").hidden=true; save(); render(); window.scrollTo({top:0}); nextTurn();
 };
 
 /* ---------- 啟動 ---------- */
