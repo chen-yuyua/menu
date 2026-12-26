@@ -778,7 +778,7 @@ $('bHow').onclick = () => $('dHow').showModal();
 /* 鏡頭 */
 const shake = a => { if (save.set.shake && !calm) trauma = Math.min(1, trauma + a); };
 function place() { // 觀眾席：橫向放兩側，直向放後方
-  const o = g.out, wide = W / Hh > 1.05, x = wide ? o + 2.1 : o * .68, z = wide ? -o * .42 : -o - 2.5, y = WY + .55, b = foe.g.visible;
+  const o = g.out, wide = W / Hh > 1.05 && g.mode !== 'menu', x = wide ? o + 2.1 : o * .68, z = wide ? -o * .42 : -o - 2.5, y = WY + .55, b = foe.g.visible;
   floes[0].position.set(-x, WY + .25, z); floes[1].position.set(x, WY + .25, z); crowd[0].g.position.set(-x - .55, y, z + .1); crowd[1].g.position.set(-x + .6, y, z - .25);
   crowd[2].g.position.set(x + (b ? 1.05 : 0), y, z + (b ? .35 : 0)); foe.g.position.set(x - .3, y, z - .2); }
 function size() { W = innerWidth; Hh = innerHeight; ren.setPixelRatio(ratio); ren.setSize(W, Hh, false); cam.aspect = W / Hh; if (g.out) place(); }
