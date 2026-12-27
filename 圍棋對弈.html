@@ -690,7 +690,8 @@ function frame(){ if(!G3.raf) G3.raf=requestAnimationFrame(loop); }
 let lastT=0;
 function loop(t){
   G3.raf=0; const dt=Math.min(50,t-(lastT||t)); lastT=t;
-  G3.fx=G3.fx.filter(f=>f(t,dt)!==false);
+  const cur=G3.fx; G3.fx=[];
+  const keep=cur.filter(f=>f(t,dt)!==false); G3.fx=keep.concat(G3.fx);
   if (Math.abs(G3.tilt-G3.tiltTo)>0.002){ G3.tilt+=(G3.tiltTo-G3.tilt)*Math.min(1,dt/90); placeCam(); } else if (G3.tilt!==G3.tiltTo){ G3.tilt=G3.tiltTo; placeCam(); }
   // 選好的位置：箭頭上下跳；被叫吃的棋子：紅圈閃
   if (G3.arrow.visible) G3.arrow.position.y=STONE_Y*2+0.55+Math.abs(Math.sin(t/220))*0.35;
@@ -954,6 +955,7 @@ $("btnStart").onclick=()=>{
   abortThink(); retry=false; hideNote(); ac();
   const v=nm=>document.querySelector(`input[name=${nm}]:checked`).value;
   newGame(+v("size"),+v("color"),v("tier"),v("rule")); if (sampleFn===null) S.engine="local";
+  G3.n=0; G3.dying={}; FX=null; document.querySelectorAll(".pop").forEach(e=>e.remove()); stopConfetti();
   S.comment = S.human===1 ? "你先下！加油！" : "我先下囉！";
   $("setup").hidden=true; save(); render(); sfx.win(); nextTurn();
 };
