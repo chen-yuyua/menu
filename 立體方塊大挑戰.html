@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>數方塊大挑戰</title>
-<meta name="claude:search" content="數立體方塊的互動遊戲，從幼稚園大班到博士共 9 個難度，每個難度 100 題。玩家看立體圖數方塊、找隱藏方塊、算表面積、看三視圖、算打洞後剩幾個，可以點方塊做記號、旋轉、一層層拆開。畫面像綠格作業本，答對會畫紅色花丸。Isometric cube counting puzzle, spatial reasoning math game.">
+<meta name="claude:search" content="立體方塊的互動遊戲，有兩個模式：看三視圖選出正確的立體圖，以及看立體圖算方塊總數。從幼稚園大班到博士共 9 個難度，每個模式每個難度 150 題。可以點方塊做記號、旋轉、一層層拆開。畫面像綠格作業本，答對會畫紅色花丸。Isometric cube counting and orthographic three-view matching puzzle, spatial reasoning math game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Huninn&display=swap">
@@ -40,6 +40,11 @@ h1{font-size:clamp(38px,8vw,60px);line-height:1.08}
 .shelf>div{max-width:1180px;margin:auto}
 .shelf h2{font-size:24px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
 .shelf h2 span{font-size:16px;opacity:.85}
+#modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:30px;--a:#ffc933;--b:#d99a00}
+#modes button{--e:7px;padding:14px 18px;border-radius:18px;display:flex;align-items:center;gap:16px;text-align:left}
+#modes svg{width:84px;height:63px;flex:none}#modes span{font-size:15px;line-height:1.4}#modes strong{display:block;font-size:22px;line-height:1.3;font-weight:600}
+#modes [aria-selected=true]{background:#ffd75e;--a:#fff3c4;--b:#e0a300}#modes [aria-selected=false]{background:light-dark(#d6ebe2,#c4d8cf)}
+@media(max-width:600px){#modes{grid-template-columns:minmax(0,1fr);gap:14px}#modes button{padding:10px 14px}#modes svg{width:64px;height:48px}}
 #lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .lv{position:relative;text-align:left;background:var(--c);color:var(--on);border-radius:18px;padding:16px;display:grid;grid-template-rows:118px auto auto 1fr;box-shadow:0 7px 0 #0004;transition:transform .12s,box-shadow .12s;overflow:hidden}
 .lv:hover{transform:translateY(-4px);box-shadow:0 11px 0 #0004}.lv:active{transform:translateY(7px);box-shadow:none}
@@ -85,7 +90,6 @@ h1{font-size:clamp(38px,8vw,60px);line-height:1.08}
 #coach{position:absolute;left:14px;bottom:18px;font-size:15px;color:var(--soft);z-index:1;pointer-events:none}
 #mark{position:absolute;left:10px;bottom:10px;z-index:2;height:44px;padding:0 13px;--e:4px;display:flex;gap:7px;align-items:center;font-size:16px}#mark b{font-size:20px;color:#c81e1e}
 #tally{position:absolute;left:0;right:0;top:2px;text-align:center;font-size:clamp(46px,min(11vw,13vh),96px);line-height:1;font-weight:700;color:var(--red);pointer-events:none;-webkit-text-stroke:10px var(--paper);paint-order:stroke fill;z-index:3}
-#tally.side{left:auto;right:14px;top:4px;font-size:clamp(46px,min(10vw,13vh),84px)}
 #tip{background:light-dark(#fff3b8,#f3e29a);color:#33290a;padding:9px 14px;border-radius:4px 14px 14px;font-size:16px;line-height:1.45;width:fit-content;max-width:100%;margin:8px auto 4px;text-align:left;box-shadow:0 3px 0 #0002;animation:pop .3s cubic-bezier(.2,1.5,.4,1)}
 #maru{position:absolute;left:50%;top:50%;width:min(62%,300px);aspect-ratio:1;translate:-50% -50%;pointer-events:none;z-index:4;fill:none;stroke:var(--red);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 #maru path{stroke-dasharray:1;stroke-dashoffset:1}
@@ -94,14 +98,27 @@ h1{font-size:clamp(38px,8vw,60px);line-height:1.08}
 .shake{animation:shake .32s}@keyframes shake{20%{transform:translate(-9px,3px)}40%{transform:translate(8px,-3px)}60%{transform:translate(-5px,2px)}80%{transform:translate(4px)}}
 .plus{position:fixed;z-index:30;font-size:30px;font-weight:700;color:var(--red);pointer-events:none;translate:-50% 0;-webkit-text-stroke:6px var(--paper);paint-order:stroke fill;animation:plus .9s ease-out forwards}@keyframes plus{0%{transform:scale(.3)}25%{transform:translateY(-14px) scale(1.25)}100%{transform:translateY(-80px);opacity:0}}
 
-#views{position:absolute;inset:8px 12px 64px;display:grid;grid-template-columns:auto auto;gap:14px 34px;place-content:center;transition:opacity .2s;z-index:1}
-#views figure{margin:0;text-align:center}#views figcaption{font-size:15px;color:var(--soft);margin-bottom:5px}
-#views .g{display:inline-grid;gap:0;border:1px solid var(--ink);background:var(--paper)}
+#views{position:absolute;inset:6px 12px 62px;display:grid;grid-template-columns:auto auto;gap:14px 34px;place-content:center;z-index:1}
+#views.row{display:flex;justify-content:center;align-items:flex-end;align-content:center;gap:18px;inset:4px 8px 6px;align-items:center}
+#views figure{margin:0;text-align:center;border-radius:8px}#views figcaption{font-size:15px;color:var(--soft);margin-bottom:4px;line-height:1.3}
+#views .g{display:inline-grid;border:1.5px solid var(--ink);background:var(--paper);vertical-align:top}
 #views .g>*{width:var(--w);height:var(--w);border:1px solid var(--rule);display:grid;place-items:center;font-size:calc(var(--w)*.55);font-weight:700;line-height:1}
-#views .f{background:var(--c);border:1.5px solid #1d2a26!important;color:#1d2a26}
-#views button.f{background:color-mix(in srgb,var(--c) 45%,#fff)}#views button.f:active{transform:scale(.9)}
-#views figure:first-child{grid-column:1}#views.done{inset:6px auto auto 10px;display:flex;gap:10px;opacity:.95}#views.done figcaption{font-size:13px}#views.done .g{pointer-events:none}
+#views .f{background:var(--k);border:1.5px solid #1d2a26!important;color:#1d2a26}
+#views button.f{background:color-mix(in srgb,var(--k) 45%,#fff)}#views button.f:active{transform:scale(.9)}
+#views .no figcaption{color:var(--red);font-weight:700}#views .no .g{outline:4px solid var(--red);animation:shake .32s}
+#views.done{inset:6px 0 auto;display:flex;justify-content:center;gap:16px;align-items:flex-start}#views.done .g{pointer-events:none}
+#views.done figure{opacity:.45;transition:opacity .15s}#views.done .yes{opacity:1}#views.done .yes figcaption{color:var(--red);font-weight:700}#views.done .yes .g{outline:4px solid var(--red);animation:pop .3s cubic-bezier(.2,2.2,.4,1)}
 
+/* 選立體圖 */
+#opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-height:0;flex:1}
+#opts.n3 button:nth-child(3){grid-column:1/3}
+#opts button{--e:6px;position:relative;border-radius:16px;background:var(--paper);overflow:hidden;min-height:0}
+#opts canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;color:var(--ink);background:var(--paper)}
+#opts u{position:absolute;left:0;top:0;width:34px;height:32px;background:#1d2a26;color:#fff;border-radius:14px 0 12px;font-size:19px;font-weight:700;line-height:32px;text-align:center;text-decoration:none;z-index:1}
+#opts button:disabled{opacity:.4;pointer-events:none}#opts .hit{box-shadow:0 0 0 6px var(--red);transform:scale(1.03);z-index:2;animation:pop .35s cubic-bezier(.2,1.8,.4,1)}#opts.end button:not(.hit){opacity:.25;transition:opacity .2s}
+.vm #views{z-index:1}
+.vm .dock,.vm #pad{display:flex;flex-direction:column;min-height:0}.vm #pad{flex:1}.vm .show{min-height:44px;margin-bottom:8px;justify-content:space-between}
+.vm #tools{position:static}.vm .show #msg{flex:1}
 .dock{background:var(--c);color:var(--on);padding:12px max(12px,calc(50vw - 330px)) 16px;min-height:208px;display:grid;align-content:center}
 .show{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;margin-bottom:9px}
 #num{min-width:128px;height:48px;border-radius:12px;background:var(--key);color:#1d2a26;font-size:32px;font-weight:700;line-height:48px;text-align:center;padding:0 14px;box-shadow:inset 0 0 0 2px #1d2a26}
@@ -110,8 +127,8 @@ h1{font-size:clamp(38px,8vw,60px);line-height:1.08}
 #keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
 #keys button{height:50px;font-size:25px;font-weight:600;display:grid;place-items:center}
 #keys .ok{background:#1d2a26;color:#fff;font-size:19px}
-#picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}#picks.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-#picks button{--e:8px;height:104px;font-size:50px;font-weight:700;border-radius:20px}#picks.two button{font-size:30px}#picks button:disabled{opacity:.35;pointer-events:none}
+#picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#picks button{--e:8px;height:104px;font-size:50px;font-weight:700;border-radius:20px}#picks button:disabled{opacity:.35;pointer-events:none}
 #give{font-size:16px;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 6px}
 #res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center}
 #res .stars{justify-content:flex-start;gap:4px;align-items:center;font-size:17px;font-weight:600}#res .stars svg{width:38px;height:38px}
@@ -123,11 +140,14 @@ h1{font-size:clamp(38px,8vw,60px);line-height:1.08}
 #next.beat{animation:beat .9s infinite ease-in-out}@keyframes beat{50%{scale:1.05}}
 .d8 #next,.d8 #keys .ok{background:#ffd75e;color:#1d2a26}
 @media(max-width:520px){#res{grid-template-columns:minmax(0,1fr)}#next{grid-column:1;grid-row:auto;height:56px;margin-top:4px}#why{font-size:16px;max-height:76px}#tools .brick span{display:none}#tools .brick{width:46px;justify-content:center;padding:0}#picks button{height:92px}.ask{padding-top:9px}}
-@media(min-width:900px),(min-width:560px) and (max-height:520px){#play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 350px}.bar{grid-column:1/3}.dock{grid-column:2;grid-row:2/4;padding:24px}#keys{grid-template-columns:repeat(3,minmax(0,1fr))}#keys button{height:64px}#keys .del{order:1}#keys .zero{order:2}#keys .ok{order:3}.show{flex-direction:column;margin-bottom:18px}#num{width:100%;height:72px;line-height:72px;font-size:46px}#picks,#picks.two{grid-template-columns:minmax(0,1fr)}#res{grid-template-columns:minmax(0,1fr);gap:18px}#next{grid-column:1;grid-row:auto}#why{max-height:none;font-size:18px}#res .stars svg{width:54px;height:54px}#res .stars{flex-wrap:wrap}#res .stars span{flex-basis:100%;margin:6px 0 0}}
-@media(min-width:560px) and (max-height:520px){#play{grid-template-columns:minmax(0,1fr) 270px}.dock{min-height:0;padding:8px 14px}.show{flex-direction:row;margin-bottom:6px}#num{width:auto;height:42px;line-height:42px;font-size:28px;min-width:96px}#keys{gap:8px}#keys button{height:44px}#picks button,#picks.two button{height:66px;font-size:32px}#res{gap:8px}#why{font-size:16px;max-height:130px}#res .stars svg{width:36px;height:36px}#next{height:52px}.ask{padding:5px 12px 0}.ask p{font-size:17px}.ask small{font-size:14px}.bar{padding-block:1px}}
+@media(min-width:900px),(min-width:560px) and (max-height:520px){#play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 350px}.bar{grid-column:1/3}.dock{grid-column:2;grid-row:2/4;padding:24px}#keys{grid-template-columns:repeat(3,minmax(0,1fr))}#keys button{height:64px}#keys .del{order:1}#keys .zero{order:2}#keys .ok{order:3}.show{flex-direction:column;margin-bottom:18px}#num{width:100%;height:72px;line-height:72px;font-size:46px}#picks{grid-template-columns:minmax(0,1fr)}#res{grid-template-columns:minmax(0,1fr);gap:18px}#next{grid-column:1;grid-row:auto}#why{max-height:none;font-size:18px}#res .stars svg{width:54px;height:54px}#res .stars{flex-wrap:wrap}#res .stars span{flex-basis:100%;margin:6px 0 0}}
+@media(min-width:560px) and (max-height:520px){#play{grid-template-columns:minmax(0,1fr) 270px}.dock{min-height:0;padding:8px 14px}.show{flex-direction:row;margin-bottom:6px}#num{width:auto;height:42px;line-height:42px;font-size:28px;min-width:96px}#keys{gap:8px}#keys button{height:44px}#picks button{height:66px;font-size:32px}#res{gap:8px}#why{font-size:16px;max-height:130px}#res .stars svg{width:36px;height:36px}#next{height:52px}.ask{padding:5px 12px 0}.ask p{font-size:17px}.ask small{font-size:14px}.bar{padding-block:1px}}
 @media(max-height:640px) and (max-width:559px){.ask{padding-top:6px}.ask p{font-size:17px}.ask small{font-size:14px}.bar{padding-block:2px}#tip{font-size:15px;padding:6px 12px;margin-top:4px}#keys button{height:42px}.dock{min-height:0;padding-block:8px}.show{margin-bottom:6px}}
 .ask:has(#tip:not([hidden])) small{display:none}
 
+@media(max-width:899px) and (min-height:521px),(max-width:559px){#play.vm{grid-template-rows:auto auto clamp(112px,23vh,230px) minmax(0,1fr)}.vm .dock{padding-block:8px 14px}}
+@media(min-width:900px),(min-width:560px) and (max-height:520px){#play.vm{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.vm .dock{padding:14px 20px 22px}.vm .show{flex-direction:row}}
+@media(min-width:900px){#opts{gap:18px}}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
 #sum{position:fixed;inset:0;z-index:15;background:#0b1f1ad9;display:grid;place-items:center;padding:16px;overflow:auto}
 .card{width:min(100%,470px);background-color:var(--paper);border-radius:8px;padding:30px 24px 26px;text-align:center;position:relative;box-shadow:0 10px 0 #0005;animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
@@ -146,7 +166,7 @@ h1{font-size:clamp(38px,8vw,60px);line-height:1.08}
     <button class="round snd" aria-label="聲音開關"></button>
     <button id="go" class="brick" hidden></button>
   </div>
-  <div class="shelf"><div><h2>選一個難度<span>每個難度 100 題，越後面越難</span></h2><div id="lv"></div></div></div>
+  <div class="shelf"><div><h2>選模式</h2><div id="modes" role="tablist"></div><h2>選難度<span>每個難度 150 題，越後面越難</span></h2><div id="lv"></div></div></div>
 </main>
 <section id="map" class="paper" hidden>
   <header class="mh"><div><button class="round" id="mback" aria-label="回首頁"><svg class="i"><path d="M15 5l-7 7 7 7"/></svg></button><div style="flex:1 1 200px"><h2 id="mname"></h2><p id="mdoes"></p></div><button id="mgo" class="brick"></button></div></header>
@@ -158,39 +178,29 @@ h1{font-size:clamp(38px,8vw,60px);line-height:1.08}
   <div class="stage" id="stage"><canvas id="C" aria-label="立體方塊圖，點方塊可以做記號"></canvas><div id="views" hidden></div><div id="tally" hidden></div>
     <svg id="maru" viewBox="0 0 200 200" hidden><path pathLength="1" d="M100 100c6-10 20-2 16 10-5 15-28 15-36 0-9-19 6-40 27-40 28 0 42 28 32 50-11 25-46 32-66 13-25-23-16-64 14-77 22-9 49-3 62 17"/><path pathLength="1" d="M149 73c22-11 40 12 22 30 22 11 13 40-11 36 2 24-28 32-40 13-14 20-43 10-40-13-24 5-36-24-16-37-20-15-6-43 17-36-1-25 29-34 42-15 13-19 38-7 26 22"/></svg>
     <div id="coach" hidden>點方塊幫忙數</div><button id="mark" class="brick" hidden></button><div id="tools"></div></div>
-  <div class="dock"><div id="pad"><div class="show"><div id="num" aria-live="polite"></div><span id="msg" role="status"></span><button id="give" hidden>看解答</button></div><div id="keys"></div><div id="picks"></div></div>
+  <div class="dock"><div id="pad"><div class="show"><div id="num" aria-live="polite"></div><span id="msg" role="status"></span><button id="give" hidden>看解答</button></div><div id="keys"></div><div id="picks"></div><div id="opts" hidden></div></div>
     <div id="res" hidden><div class="stars" id="rs"></div><p id="why"></p><button id="next" class="brick"></button></div></div>
 </section>
 <div id="sum" hidden></div>
 <canvas id="fx"></canvas>
 <script id="engine">
-/* ===== 出題引擎：同一題號永遠是同一題，答案全部由方塊實際計算 ===== */
+/* ===== 出題引擎：兩個模式 × 9 個難度 × 150 題。同一題號永遠是同一題，答案由方塊實際計算 ===== */
 const Engine = (() => {
   // 視線方向（從方塊指向眼睛），畫面預設角度也用同一組數字
-  const V = [0.4869, 0.6461, 0.5878];
+  const V = [0.4869, 0.6461, 0.5878], TOTAL = 150;
   const LEVELS = [
-    { id: 'k',  name: '幼稚園大班', c: '#ffc933', dark: 0, does: '數一數，比比看哪堆多' },
-    { id: 'e1', name: '國小低年級', c: '#ff8a5c', dark: 0, does: '被壓在下面的也要數到' },
-    { id: 'e2', name: '國小中年級', c: '#ff8fb3', dark: 0, does: '找隱藏方塊，補滿長方體' },
-    { id: 'e3', name: '國小高年級', c: '#56bdf5', dark: 0, does: '表面積，塗色後拆開' },
-    { id: 'j',  name: '國中',       c: '#27c2ae', dark: 0, does: '三視圖，找圖形規律' },
-    { id: 's',  name: '高中',       c: '#2f62e0', dark: 1, does: '打洞，最多與最少' },
-    { id: 'u',  name: '大學',       c: '#7450d8', dark: 1, does: '對角線穿越，洞內表面積' },
-    { id: 'm',  name: '碩士',       c: '#b8264a', dark: 1, does: '洞內塗色，擺法有幾種' },
-    { id: 'd',  name: '博士',       c: '#2c3338', dark: 1, does: '極限打洞，平面分割' }
+    { name: '幼稚園大班', c: '#ffc933', dark: 0, v: '2×2 起步，三選一', c2: '10 個以內，用選的' },
+    { name: '國小低年級', c: '#ff8a5c', dark: 0, v: '3×3 小積木，差別明顯', c2: '被壓在下面的也要數到' },
+    { name: '國小中年級', c: '#ff8fb3', dark: 0, v: '開始出現很像的選項', c2: '4×4 底板，最多 34 個' },
+    { name: '國小高年級', c: '#56bdf5', dark: 0, v: '4×4 底板，小心陷阱', c2: '5×5 底板，最多 62 個' },
+    { name: '國中', c: '#27c2ae', dark: 0, v: '錯的選項有兩面相同', c2: '6×6 底板，打洞入門' },
+    { name: '高中', c: '#2f62e0', dark: 1, v: '每個錯的都只差一面', c2: '7×7 底板，三方向打洞' },
+    { name: '大學', c: '#7450d8', dark: 1, v: '「前」會換到另一邊', c2: '長方體打洞，缺角' },
+    { name: '碩士', c: '#b8264a', dark: 1, v: '每張圖的「前」都不同', c2: '洞更多，缺角更大' },
+    { name: '博士', c: '#2c3338', dark: 1, v: '打洞積木，方向全亂', c2: '8×8×8 極限打洞' }
   ];
-  // 每個難度 100 題的題型配方
-  const MIX = [
-    { count: 78, which: 22 },
-    { count: 62, diff: 20, hidden: 18 },
-    { count: 48, hidden: 17, fill: 25, diff: 10 },
-    { count: 28, fill: 20, surface: 30, paint: 22 },
-    { count: 14, surface: 18, paint: 20, pattern: 22, vmax: 26 },
-    { drill: 25, vmin: 18, vmax: 10, paintx: 15, ghost: 14, boxes: 8, pattern: 10 },
-    { drill: 24, drillS: 18, vmin: 18, ghost: 14, diag: 16, pattern: 10 },
-    { drill: 20, drillS: 20, drillP: 20, vgap: 18, ways: 22 },
-    { drill: 20, drillS: 20, drillP: 21, ways: 24, pp: 15 }
-  ];
+  // 算總數模式的題型配方
+  const MIX = [{ heap: 120, duo: 30 }, { heap: 112, duo: 38 }, { heap: 122, duo: 28 }, { heap: 150 }, { heap: 100, drill: 50 }, { heap: 60, drill: 90 }, { heap: 20, drill: 80, cut: 50 }, { drill: 78, cut: 72 }, { drill: 70, cut: 80 }];
 
   const rng = seed => () => {
     seed = (seed + 0x6D2B79F5) | 0;
@@ -200,10 +210,8 @@ const Engine = (() => {
   };
   const int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
   const lerp = (a, b, t) => a + (b - a) * t;
-  const pick = (r, a) => a[int(r, 0, a.length - 1)];
   const shuffle = (r, a) => { for (let i = a.length - 1; i > 0; i--) { const j = int(r, 0, i);[a[i], a[j]] = [a[j], a[i]]; } return a; };
   const sum = a => a.reduce((x, y) => x + y, 0);
-  const gcd = (a, b) => b ? gcd(b, a % b) : a;
 
   /* --- 立體格子 --- */
   const grid = (W, D, H) => ({ W, D, H, o: new Uint8Array(W * D * H) });
@@ -213,9 +221,7 @@ const Engine = (() => {
   const fromMap = (m, H) => { const D = m.length, W = m[0].length, g = grid(W, D, H || Math.max(1, ...m.flat())); m.forEach((row, y) => row.forEach((h, x) => { for (let z = 0; z < h; z++) put(g, x, y, z); })); return g; };
   const box = (a, b, c) => { const g = grid(a, b, c); g.o.fill(1); return g; };
   const NB = [[0, 0, 1], [0, 0, -1], [0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0]];
-  const open = (g, x, y, z) => NB.reduce((n, d) => n + (has(g, x + d[0], y + d[1], z + d[2]) ? 0 : 1), 0);
-  const faces = g => { const f = [0, 0, 0, 0, 0, 0]; for (const [x, y, z] of cells(g)) NB.forEach((d, i) => { if (!has(g, x + d[0], y + d[1], z + d[2])) f[i]++; }); return f; };
-  const layers = (g, set) => { const n = Array(1 + Math.max(...cells(g).map(c => c[2]))).fill(0); for (const c of set || cells(g)) n[c[2]]++; return n; };
+  const layers = g => { const n = Array(1 + Math.max(...cells(g).map(c => c[2]))).fill(0); for (const c of cells(g)) n[c[2]]++; return n; };
 
   // 從一點沿視線走，途中沒碰到方塊就代表看得到
   const clear = (g, px, py, pz) => {
@@ -263,278 +269,195 @@ const Engine = (() => {
   const layerText = (n, ans) => n.length > 1 ? `一層一層算（從下往上）：${n.join('＋')}＝${ans}` : `只有一層，共 ${ans} 個`;
   const key = g => `${g.W}.${g.D}.${g.H}.` + g.o.join('');
 
-  const drillGrid = (r, n, holes) => {
-    const g = box(n, n, n), list = [];
-    const total = holes.reduce((a, b) => a + b, 0);
-    holes.forEach((k, dir) => {
-      const used = {};
-      for (let i = 0; i < k; i++) {
-        const a = int(r, 0, n - 1), b = int(r, 0, n - 1);
-        if (used[a + ',' + b]) { i--; continue; }
-        used[a + ',' + b] = 1; list.push([dir, a, b]);
-        for (let t = 0; t < n; t++) dir === 0 ? put(g, a, b, t, 0) : dir === 1 ? put(g, a, t, b, 0) : put(g, t, a, b, 0);
-      }
-    });
-    // 必須還連成一整塊
-    const all = cells(g); if (!all.length) return null;
-    const mark = new Set([all[0].join()]), st = [all[0]];
-    while (st.length) { const [x, y, z] = st.pop(); for (const d of NB) { const c = [x + d[0], y + d[1], z + d[2]]; if (has(g, ...c) && !mark.has(c.join())) { mark.add(c.join()); st.push(c); } } }
-    // 洞不能把角落都削光，保持看得出是大正方體
-    if (mark.size !== all.length || !has(g, n - 1, n - 1, n - 1) || !has(g, 0, n - 1, 0) || !has(g, n - 1, 0, 0)) return null;
-    return { g, n: all.length, list, total };
-  };
-  const drillFor = (r, t, L) => {
-    const n = L === 5 ? Math.round(lerp(3, 5, t)) : L === 6 ? Math.round(lerp(4, 6, t)) : L === 7 ? Math.round(lerp(5, 7, t)) : Math.round(lerp(6, 8, t));
-    const hi = L === 5 ? lerp(1, 4, t) : L === 6 ? lerp(2, 5, t) : L === 7 ? lerp(3, 7, t) : lerp(5, 10, t);
-    const h = [0, 1, 2].map(() => int(r, Math.max(1, Math.floor(hi * .5)), Math.ceil(hi)));
-    if (L === 5 && t < .4) h[int(r, 0, 2)] = 0;
-    const d = drillGrid(r, n, h);
-    return d && Object.assign(d, { size: n, h });
-  };
 
-  /* --- 三視圖 --- */
-  const viewGen = (r, W, D, H, empty) => {
-    const m = Array.from({ length: D }, () => Array.from({ length: W }, () => r() < empty ? 0 : int(r, 1, H)));
-    const F = m[0].map((_, x) => Math.max(...m.map(q => q[x]))), S = m.map(q => Math.max(...q));
-    if (F.includes(0) || S.includes(0)) return null;
-    const T = m.map(q => q.map(h => h ? 1 : 0));
-    const max = T.map((q, y) => q.map((c, x) => c ? Math.min(F[x], S[y]) : 0));
-    return { T, F, S, max, H: Math.max(...F), W, D };
+  /* --- 打洞：每個洞從一面直直貫穿到對面，bite 是右前上方缺的一角 --- */
+  const drillGrid = (r, d, holes, bite) => {
+    const [W, D, H] = d, all = holes.reduce((a, b) => a + b, 0), list = [], span = [[W, D], [W, H], [D, H]];
+    const cut = (x, y, z) => bite && x >= W - bite[0] && y >= D - bite[1] && z >= H - bite[2];
+    const inHole = (h, x, y, z) => h[0] === 0 ? h[1] === x && h[2] === y : h[0] === 1 ? h[1] === x && h[2] === z : h[1] === y && h[2] === z;
+    holes.forEach((k, dir) => { for (let i = 0, guard = 0; i < k && guard < 99; guard++) { const a = int(r, 0, span[dir][0] - 1), b = int(r, 0, span[dir][1] - 1); if (!list.some(h => h[0] === dir && h[1] === a && h[2] === b)) { list.push([dir, a, b]); i++; } } });
+    return list.length === all ? carve(d, list, bite, cut, inHole) : null;
   };
-  const viewMin = v => { // 同高度的行與列盡量共用同一根柱子（最大配對）
-    const m = v.T.map(q => q.slice());
-    for (const h of new Set([...v.F, ...v.S])) {
-      const cols = v.F.map((f, x) => f === h ? x : -1).filter(x => x >= 0), rows = v.S.map((s, y) => s === h ? y : -1).filter(y => y >= 0), owner = {};
-      const go = (x, vis) => rows.some(y => { if (!v.T[y][x] || vis[y]) return false; vis[y] = 1; if (owner[y] === undefined || go(owner[y], vis)) { owner[y] = x; return true; } return false; });
-      cols.forEach(x => go(x, {}));
-      const doneX = new Set(Object.values(owner));
-      Object.entries(owner).forEach(([y, x]) => { m[y][x] = h; });
-      cols.filter(x => !doneX.has(x)).forEach(x => { const y = v.S.findIndex((s, y) => s >= h && v.T[y][x]); m[y][x] = h; });
-      rows.filter(y => owner[y] === undefined).forEach(y => { const x = v.F.findIndex((f, x) => f >= h && v.T[y][x]); m[y][x] = h; });
+  const carve = (d, list, bite, cut, inHole) => {
+    const [W, D, H] = d;
+    // 每個洞口都要清楚看得到：洞口那一格不能剛好被別的洞打掉
+    for (const h of list) {
+      let p = h[0] === 0 ? [h[1], h[2], H - 1] : h[0] === 1 ? [h[1], D - 1, h[2]] : [W - 1, h[1], h[2]];
+      const ax = 2 - h[0]; while (cut(...p)) p[ax]--;
+      if (list.some(o => o !== h && inHole(o, ...p))) return null;
+      if (bite === 0) { p = p.slice(); p[ax] = 0; if (list.some(o => o !== h && inHole(o, ...p))) return null; } // 會轉向的題目，背面也要看得清楚
     }
-    return m;
+    const g = grid(W, D, H); g.o.fill(1);
+    for (let z = 0; z < H; z++) for (let y = 0; y < D; y++) for (let x = 0; x < W; x++) if (cut(x, y, z) || list.some(h => inHole(h, x, y, z))) put(g, x, y, z, 0);
+    const c = cells(g), mark = new Set([c[0].join()]), st = [c[0]]; // 必須還連成一整塊
+    while (st.length) { const [x, y, z] = st.pop(); for (const q of NB) { const n = [x + q[0], y + q[1], z + q[2]]; if (has(g, ...n) && !mark.has(n.join())) { mark.add(n.join()); st.push(n); } } }
+    if (mark.size !== c.length || !has(g, 0, D - 1, 0) || !has(g, W - 1, 0, 0) || !has(g, 0, 0, H - 1)) return null;
+    return { g, n: c.length, list, d };
   };
-  const viewWays = v => { // 排容原理
-    let n = 0;
-    for (let A = 0; A < 1 << v.W; A++) for (let B = 0; B < 1 << v.D; B++) {
-      let p = 1, bits = 0;
-      for (let i = A; i; i &= i - 1) bits++;
-      for (let i = B; i; i &= i - 1) bits++;
-      for (let y = 0; y < v.D && p; y++) for (let x = 0; x < v.W; x++) if (v.T[y][x]) p *= Math.min(v.F[x] - (A >> x & 1), v.S[y] - (B >> y & 1));
-      n += bits % 2 ? -p : p;
-    }
-    return n;
+  const plain = (d, list) => carve(d, list, 0, () => false, (h, x, y, z) => h[0] === 0 ? h[1] === x && h[2] === y : h[0] === 1 ? h[1] === x && h[2] === z : h[1] === y && h[2] === z);
+
+  /* --- 模式二：看立體圖算總數 --- */
+  const drillQ = (r, t, L, bitten) => {
+    const S = [[3, 4], [3, 5], [4, 6], [5, 7], [6, 8]][L - 4], s = lerp(S[0], S[1], t), hi = [lerp(1, 2, t), lerp(1, 4, t), lerp(2, 5, t), lerp(3, 7, t), lerp(4, 9, t)][L - 4];
+    const d = [0, 0, 0].map(() => L < 6 || r() < .4 ? Math.round(s) : Math.max(S[0], Math.min(S[1], Math.round(s + r() * 2 - 1))));
+    const h = [0, 1, 2].map(() => int(r, Math.max(1, Math.floor(hi * .5)), Math.ceil(hi))); if (L === 4 && t < .6) h[int(r, 0, 2)] = 0;
+    const bite = bitten ? d.map(n => int(r, 1, Math.max(1, Math.floor(n * .55)))) : null;
+    const q = drillGrid(r, d, h, bite); if (!q) return null;
+    const cube = d[0] === d[1] && d[1] === d[2], size = d.join('×');
+    return { ...solid(q.g), k: key(q.g), ans: q.n, ask: `${size} 的大${cube ? '正方體' : '長方體'}${bite ? '缺了一角，又' : ''}被打了洞，每個洞都<b>直直貫穿到對面</b>。一共剩<b>幾個</b>方塊？`, note: `從上面打 ${h[0]} 個洞，從前面打 ${h[1]} 個，從右邊打 ${h[2]} 個。${bite ? `缺的一角是 ${bite.join('×')}。` : ''}`, why: layerText(layers(q.g), q.n), tip: '一層一層畫平面圖。從上面打的洞每層都有，從旁邊打的洞只影響那一層。', hull: d };
   };
-  const viewQ = v => ({ T: v.T, F: v.F, S: v.S, H: v.H });
-  const mapSum = m => m.map(q => `(${q.join('＋')})`).join('＋');
-  const vkey = v => JSON.stringify([v.T, v.F, v.S]);
-
-  /* --- 規律圖形 --- */
-  const PAT = [
-    { f: n => [Array.from({ length: n }, (_, x) => n - x)], v: n => n * (n + 1) / 2, s: '1＋2＋…＋n＝n(n＋1)÷2' },
-    { f: n => [Array.from({ length: 2 * n - 1 }, (_, x) => n - Math.abs(x - n + 1))], v: n => n * n, s: '第 n 個＝n×n' },
-    { f: n => sq(2 * n - 1, (x, y) => (x === n - 1 && y === n - 1) ? n : (x === n - 1 || y === n - 1) ? 1 : 0), v: n => 5 * n - 4, s: '每次多 5 個，第 n 個＝5n－4' },
-    { f: n => sq(n, (x, y) => Math.max(0, n - x - y)), v: n => n * (n + 1) * (n + 2) / 6, s: '每層是 1、3、6、10…，總和＝n(n＋1)(n＋2)÷6' },
-    { f: n => sq(n, (x, y) => n - Math.max(x, y)), v: n => n * (n + 1) * (2 * n + 1) / 6, s: '每層是平方數，總和＝n(n＋1)(2n＋1)÷6' },
-    { f: n => sq(n, (x, y) => x && y ? 1 : n), v: n => n ** 3 - (n - 1) ** 3, s: '大正方體挖掉小正方體，n³－(n－1)³' },
-    { f: n => sq(2 * n - 1, (x, y) => n - Math.max(Math.abs(x - n + 1), Math.abs(y - n + 1))), v: n => n * (2 * n - 1) * (2 * n + 1) / 3, s: '每層是奇數的平方 1、9、25…，總和＝n(2n－1)(2n＋1)÷3' },
-    { f: n => sq(2 * n - 1, (x, y) => Math.max(0, n - Math.abs(x - n + 1) - Math.abs(y - n + 1))), v: n => n * (2 * n * n + 1) / 3, s: '每層是 1、5、13、25…，總和＝n(2n²＋1)÷3' }
-  ];
-  function sq(n, f) { return Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) => f(x, y))); }
-
   const two = (r, W, D, H, lo, hi) => {
     let a, b, k = 0;
     do { a = heap(r, W, D, H, .2, .2); } while ((!a || a.n < lo || a.n > hi) && ++k < 400);
-    do { b = heap(r, W, D, H, .2, .2); } while ((!b || b.n < lo || b.n > hi || (a && b.n === a.n)) && ++k < 800);
-    if (!a || !b || a.n === b.n || a.n > hi || b.n > hi) return null;
+    do { b = heap(r, W, D, H, .2, .2); } while ((!b || b.n < lo || b.n > hi) && ++k < 800);
+    if (!a || !b || a.n > hi || b.n > hi) return null;
     const d = Math.max(W, D) + 1;
     return { a, b, k: key(a.g) + key(b.g), vox: [...show(a.g, 0, 0, d), ...show(b.g, 1, d, 0)], plates: [plate(a.g, 0, d), plate(b.g, d, 0)] };
   };
 
-  /* --- 各題型 --- */
   const GEN = {
-    count(r, t, L) {
-      const P = [[2, 3, 2, 3, 2, 10], [3, 3, 2, 3, 5, 17], [3, 4, 3, 4, 13, 34], [4, 5, 4, 5, 24, 62], [5, 6, 4, 6, 45, 95]][L];
+    heap(r, t, L) {
+      const P = [[2, 3, 2, 3, 2, 10], [3, 3, 2, 3, 5, 17], [3, 4, 3, 4, 13, 34], [4, 5, 4, 5, 24, 62], [5, 6, 4, 6, 45, 95], [6, 7, 5, 6, 80, 135], [7, 7, 6, 7, 125, 175]][L];
       const W = Math.round(lerp(P[0], P[1], t) + r() * .9 - .45), D = Math.round(lerp(P[0], P[1], t) + r() * .9 - .45), H = Math.round(lerp(P[2], P[3], t));
       const h = heap(r, Math.min(P[1], Math.max(L ? 2 : 1, W)), Math.min(P[1], Math.max(2, D)), H, .18, L ? .14 : .3);
       const mid = lerp(P[4], P[5], t), wide = (P[5] - P[4]) * .2 + 1;
       if (!h || h.n < P[4] || h.n > P[5] || Math.abs(h.n - mid) > wide) return null;
       if (!L && t < .6 && cells(h.g).some(c => seenCube(h.g, ...c) < .15)) return null;
-      const q = { ...solid(h.g), k: key(h.g), ans: h.n, ask: '一共有<b>幾個</b>方塊？', note: L ? FLOAT : '', why: layerText(layers(h.g), h.n), tip: L ? '從最上層開始，一層一層數。上面有方塊，下面就一定有方塊撐著。' : '用手指點方塊，每個點一下就會幫你數。', x: 1 };
-      if (!L) { const s = new Set([h.n]); while (s.size < 3) { const v = h.n + int(r, -2, 2); if (v > 0) s.add(v); } q.pick = [...s].sort((a, b) => a - b).map(v => ({ v, s: String(v) })); }
-      return q;
+      return numbers(r, L, { ...solid(h.g), k: key(h.g), ans: h.n, ask: '一共有<b>幾個</b>方塊？', note: L ? FLOAT : '', why: layerText(layers(h.g), h.n), tip: L ? '從最上層開始，一層一層數。上面有方塊，下面就一定有方塊撐著。' : '用手指點方塊，每個點一下就會幫你數。' });
     },
-    which(r, t) {
-      const p = two(r, 2, 2, Math.round(lerp(2, 3, t)), Math.round(lerp(1, 4, t)), Math.round(lerp(4, 8, t)));
-      if (!p) return null;
-      return { vox: p.vox, plates: p.plates, k: p.k, ans: p.a.n > p.b.n ? 0 : 1, ask: '哪一堆的方塊<b>比較多</b>？', note: '', pick: [{ v: 0, s: '左邊', g: 0 }, { v: 1, s: '右邊', g: 1 }], why: `左邊 ${p.a.n} 個，右邊 ${p.b.n} 個`, tip: '兩堆都數一數，再比比看。', x: 1, tally: p.a.n + p.b.n };
+    duo(r, t, L) {
+      const p = L < 1 ? two(r, 2, 2, 2, 1, Math.round(lerp(3, 6, t))) : L < 2 ? two(r, t < .5 ? 2 : 3, 2 + (t > .3), t < .4 ? 2 : 3, 3, Math.round(lerp(6, 11, t))) : two(r, 3, 3, 3, 8, 20);
+      if (!p || !L && p.a.n + p.b.n > 10) return null;
+      const n = p.a.n + p.b.n;
+      return numbers(r, L, { vox: p.vox, plates: p.plates, k: p.k, ans: n, ask: '兩堆<b>合起來</b>一共有幾個方塊？', note: L ? FLOAT : '', why: `左邊 ${p.a.n} 個＋右邊 ${p.b.n} 個＝${n} 個`, tip: '先分別數出左邊和右邊，再加起來。', tags: [p.a.n, p.b.n] });
     },
-    diff(r, t, L) {
-      const p = L < 2 ? two(r, t < .5 ? 2 : 3, 2 + (t > .3), t < .4 ? 2 : 3, 3, Math.round(lerp(7, 13, t))) : two(r, 3, 3, 3, 8, 20);
-      if (!p) return null;
-      const d = Math.abs(p.a.n - p.b.n);
-      return { vox: p.vox, plates: p.plates, k: p.k, ans: d, ask: '兩堆方塊<b>相差</b>幾個？', note: FLOAT, why: `左邊 ${p.a.n} 個，右邊 ${p.b.n} 個，相差 ${d} 個`, tip: '先分別數出左邊和右邊，再用大的減小的。', x: 1, tally: p.a.n + p.b.n };
-    },
-    hidden(r, t, L) {
-      const s = L < 2 ? 3 : 4, h = heap(r, L < 2 && t < .4 ? 2 : s, s, L < 2 ? (t < .5 ? 2 : 3) : (t < .4 ? 3 : 4), .18, .12);
-      if (!h) return null;
-      const hid = [];
-      for (const c of cells(h.g)) { const v = seenCube(h.g, ...c, 10); if (v === 0) hid.push(c); else if (v < .1) return null; }
-      const n = hid.length, aim = L < 2 ? lerp(1, 6, t) : lerp(4, 16, t);
-      if (n < 1 || Math.abs(n - aim) > (L < 2 ? 1.6 : 3.5)) return null;
-      return { ...solid(h.g), k: key(h.g), ans: n, ask: '從這個角度<b>完全看不到</b>的方塊有幾個？', note: FLOAT, why: `全部 ${h.n} 個－看得到 ${h.n - n} 個＝${n} 個`, tip: '先一層一層算出全部有幾個，再減掉看得到的。', x: 1, hi: hid };
-    },
-    fill(r, t, L) {
-      const s = L < 3 ? Math.round(lerp(2, 4, t)) : Math.round(lerp(3, 5, t)), cube = L > 2 && r() < .5;
-      const W = cube ? s : s + int(r, 0, 1), D = cube ? s : s, H = cube ? s : Math.max(2, s - int(r, 0, 1));
-      const h = heap(r, W, D, H, .18, .1);
-      if (!h || Math.max(...h.m.flat()) !== H) return null;
-      const all = W * D * H, ans = all - h.n;
-      if (ans < 2) return null;
-      const miss = cells(box(W, D, H)).filter(c => !has(h.g, ...c));
-      return { ...solid(h.g), k: key(h.g), ans, ask: cube ? `最少再加<b>幾個</b>方塊，才能補成 ${s}×${s}×${s} 的大正方體？` : `最少再加<b>幾個</b>方塊，才能補成 ${W}×${D}×${H} 的長方體？`, note: FLOAT, why: `${W}×${D}×${H}＝${all}，已經有 ${h.n} 個，${all}－${h.n}＝${ans}`, tip: '先算補滿後的總數（長×寬×高），再減掉現在有的。', x: 1, add: miss };
-    },
-    surface(r, t, L) {
-      const s = L < 4 ? Math.round(lerp(2, 4, t)) : Math.round(lerp(3, 5, t)), h = heap(r, s, s, L < 4 ? Math.round(lerp(2, 4, t)) : Math.round(lerp(3, 5, t)), .18, .14);
-      if (!h || h.n < 4) return null;
-      const f = faces(h.g), ans = sum(f);
-      return { ...solid(h.g), k: key(h.g), ans, unit: '面', ask: '整座模型的外表（<b>含底面</b>）一共有幾個正方形的面？', note: FLOAT, why: `上下各 ${f[0]}、前後各 ${f[2]}、左右各 ${f[4]}，(${f[0]}＋${f[2]}＋${f[4]})×2＝${ans}`, tip: '從上、前、右三個方向各算一次再乘 2。凹進去的面也要算到。', x: 1 };
-    },
-    paint(r, t, L) {
-      const top = L < 4 ? lerp(3, 5, t) : lerp(4, 8, t), d = [0, 0, 0].map(() => Math.max(3, Math.round(top - r() * 2))), [a, b, c] = d, k = pick(r, L < 4 ? [1, 1, 1, 2, 2, 2, 2, 3] : [0, 1, 1, 2]);
-      const g = box(a, b, c), hi = cells(g).filter(q => open(g, ...q) === k), p = [a - 2, b - 2, c - 2];
-      const why = [`裡面沒被塗到的是 ${p.join('×')}＝${hi.length}`, `每個面中間的部分：2×(${p[0]}×${p[1]}＋${p[1]}×${p[2]}＋${p[0]}×${p[2]})＝${hi.length}`, `12 條邊扣掉角落：4×(${p.join('＋')})＝${hi.length}`, '大長方體有 8 個角，每個角的方塊剛好 3 面有顏色'][k];
-      return { ...solid(g), k: d.join() + k, ans: hi.length, ask: `${a}×${b}×${c} 的實心${a === b && b === c ? '正方體' : '長方體'}，六面外表都塗上顏色再拆開。<b>${k ? `剛好 ${k} 面` : '完全沒有'}</b>有顏色的方塊有幾個？`, note: '', why, tip: '角落的方塊有 3 面，邊上的有 2 面，面中間的有 1 面，藏在裡面的沒有。', x: 1, hi };
-    },
-    paintx(r, t) {
-      const s = Math.round(lerp(3, 5, t)), h = heap(r, s, s, Math.round(lerp(3, 4, t)), .18, .08), k = int(r, 1, 4);
-      if (!h) return null;
-      const hi = cells(h.g).filter(q => open(h.g, ...q) === k);
-      if (hi.length < 3) return null;
-      return { ...solid(h.g), k: key(h.g) + k, ans: hi.length, ask: `整座模型的外表（含底面）塗上顏色再拆開，<b>剛好 ${k} 面</b>有顏色的方塊有幾個？`, note: FLOAT, why: `每一層符合的個數（從下往上）：${layers(h.g, hi).join('＋')}＝${hi.length}`, tip: '一個方塊有 6 面，減掉和鄰居貼在一起的面數，就是有顏色的面數。', x: 1, hi };
-    },
-    pattern(r, t, L) {
-      const p = L < 5 ? int(r, 0, 4) : L < 6 ? int(r, 3, 7) : int(r, 3, 7), N = L < 5 ? Math.round(lerp(5, 9, t)) : L < 6 ? Math.round(lerp(8, 14, t)) : Math.round(lerp(15, 24, t)), P = PAT[p];
-      let vox = [], plates = [], at = 0, order = [];
-      for (let n = 1; n <= 3; n++) { const g = fromMap(P.f(n)); order.push(g); }
-      order.forEach((g, i) => { if (i) at += Math.max(order[i - 1].W, order[i - 1].D) * .5 + Math.max(g.W, g.D) * .5 + 1; const a = Math.ceil(at); vox.push(...show(g, i, a, 20 - a)); plates.push(plate(g, a, 20 - a)); });
-      const ans = P.v(N), big = ans <= 420 ? fromMap(P.f(N)) : null;
-      return { vox, plates, k: p + '.' + N, ans, ask: `圖形照同樣的規律變大（左起第 1、2、3 個）。<b>第 ${N} 個</b>圖形要用幾個方塊？`, note: '', why: `${P.s}，n＝${N} 時是 ${ans} 個`, tip: `前三個圖形分別用了 ${[1, 2, 3].map(P.v).join('、')} 個，先看每次多了多少。`, swap: big && solid(big) };
-    },
-    vmax(r, t, L) {
-      const s = L < 5 ? (t < .5 ? 3 : 4) : 4, v = viewGen(r, s, L < 5 && t < .3 ? 2 : s, L < 5 ? (t < .3 ? 2 : 3) : 4, L < 5 ? .2 : .25);
-      if (!v) return null;
-      const ans = sum(v.max.flat()), low = sum(viewMin(v).flat());
-      if (ans === low) return null;
-      return { views: viewQ(v), k: vkey(v), ans, ask: '符合這三個方向的樣子，<b>最多</b>可以用幾個方塊？', note: '點「從上面看」的格子可以記下高度。', why: `每格取「前面」和「右邊」較小的高度：${mapSum(v.max)}＝${ans}`, tip: '每一格最高能疊多少？看它在「前面」那一行和「右邊」那一列的高度，取比較小的。', swap: solid(fromMap(v.max)) };
-    },
-    vmin(r, t, L) {
-      const s = L < 6 ? (t < .5 ? 3 : 4) : (t < .3 ? 4 : 5), v = viewGen(r, s, L < 6 && t < .5 ? 3 : 4, L < 6 ? 3 : 4, .24);
-      if (!v) return null;
-      const m = viewMin(v), ans = sum(m.flat());
-      if (ans === sum(v.max.flat())) return null;
-      return { views: viewQ(v), k: vkey(v), ans, ask: '符合這三個方向的樣子，<b>最少</b>要用幾個方塊？', note: '點「從上面看」的格子可以記下高度。', why: `讓同一根高柱同時滿足兩個方向，其餘放 1 個：${mapSum(m)}＝${ans}`, tip: '每格先放 1 個。需要的高柱盡量放在「前面」和「右邊」高度相同的交叉格，一根抵兩根。', swap: solid(fromMap(m)) };
-    },
-    vgap(r, t) {
-      const v = viewGen(r, t < .5 ? 4 : 5, 4, t < .5 ? 4 : 5, .22);
-      if (!v) return null;
-      const m = viewMin(v), a = sum(v.max.flat()), b = sum(m.flat());
-      if (a - b < 3) return null;
-      return { views: viewQ(v), k: vkey(v), ans: a - b, ask: '符合這三個方向的樣子，方塊數<b>最多和最少相差</b>幾個？', note: '點「從上面看」的格子可以記下高度。', why: `最多 ${a} 個（每格取較小的高度），最少 ${b} 個（高柱盡量共用），相差 ${a - b}`, tip: '最多：每格取兩個方向較小的高度。最少：同高度的行與列共用一根柱子。', swap: solid(fromMap(v.max)) };
-    },
-    ways(r, t, L) {
-      const v = L < 8 ? viewGen(r, t < .5 ? 2 : 3, t < .2 ? 2 : 3, 3, .22) : viewGen(r, 3, t < .5 ? 3 : 4, t < .3 ? 3 : 4, .3);
-      if (!v) return null;
-      const ans = viewWays(v), cap = v.max.flat().filter(Boolean).reduce((a, b) => a * b, 1);
-      if (ans < (L < 8 ? 3 : 20) || ans > (L < 8 ? 120 : 900)) return null;
-      return { views: viewQ(v), k: vkey(v), ans, unit: '種', ask: '符合這三個方向的樣子，一共有<b>幾種</b>疊法？', note: '每格的方塊從底下往上疊。旋轉後相同的疊法，仍算不同種。', why: `每格高度從 1 到上限，相乘有 ${cap} 種，用排容原理扣掉高度不足的，剩 ${ans} 種`, tip: '先寫出每格的高度上限，再用排容原理扣掉「某一行或某一列沒達到指定高度」的情形。', swap: solid(fromMap(v.max)) };
-    },
-    ghost(r, t, L) {
-      const s = L < 6 ? (t < .5 ? 3 : 4) : (t < .4 ? 4 : 5), H = L < 6 ? 3 : 4;
-      const m = Array.from({ length: s }, (_, y) => Array.from({ length: s }, (_, x) => { const b = (2 * s - 2 - x - y) / (2 * s - 2); return Math.max(0, Math.min(H, Math.round(H * (r() * .95 + b * .25 - .05)))); }));
-      const g = fromMap(m, H + 3), hid = [];
-      for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
-        const top = seen(g, x, y, m[y][x] - 1, 0, 12);
-        if (top >= .18) continue;
-        if (top > 0) return null;
-        for (let z = 0; z < m[y][x]; z++) if (seenCube(g, x, y, z, 12) > 0) return null;
-        hid.push([x, y]);
-      }
-      if (hid.length < 1 || hid.length > (L < 6 ? 3 : 5)) return null;
-      const lo = m.map(q => q.slice()); hid.forEach(([x, y]) => { lo[y][x] = 0; });
-      const gl = fromMap(lo, H + 3), hi = lo.map(q => q.slice());
-      for (const [x, y] of hid) {
-        let z = 0;
-        for (; z < H + 2; z++) { const v = seenCube(gl, x, y, z, 12); if (v > 0) { if (v < .08) return null; break; } }
-        hi[y][x] = z;
-      }
-      const a = sum(hi.flat()), b = sum(lo.flat()), gap = L > 5 && r() < .5;
-      if (a - b < 1 || !m.flat().some(h => h === H)) return null;
-      return { ...solid(gl), k: vkey({ T: lo, F: hi, S: gap }), ans: gap ? a - b : a, ask: gap ? '只看這張圖，方塊總數<b>最多和最少相差</b>幾個？' : '只看這張圖，方塊<b>最多</b>可能有幾個？', note: '方塊不會浮空，底板外面沒有方塊。有些格子整格都被擋住了。', why: `看得到的柱子共 ${b} 個，被擋住的格子最多還能藏 ${hid.map(([x, y]) => hi[y][x]).join('＋')}＝${a - b} 個${gap ? '' : `，合計 ${a}`}`, tip: '找出連底板都看不到的格子，想想那裡最高能疊多少還不會露出來。', add: hid.flatMap(([x, y]) => Array.from({ length: hi[y][x] }, (_, z) => [x, y, z])), still: 1 };
-    },
-    boxes(r, t) {
-      const d = [int(r, 2, 3 + Math.round(t * 2)), int(r, 2, 3 + Math.round(t * 2)), int(r, 2, 4 + Math.round(t))], cubes = r() < .55, m = Math.min(...d), [a, b, c] = d, T = n => n * (n + 1) / 2;
-      const parts = Array.from({ length: m }, (_, i) => (a - i) * (b - i) * (c - i)), ans = cubes ? sum(parts) : T(a) * T(b) * T(c);
-      return { ...solid(box(a, b, c)), k: d.join() + cubes, ans, ask: `${a}×${b}×${c} 的實心積木裡，可以找到幾個<b>${cubes ? '正方體' : '長方體'}</b>？`, note: cubes ? '大大小小、位置不同的都要算。' : '正方體也是長方體。大大小小、位置不同的都要算。', why: cubes ? `邊長 1 到 ${m} 分別有 ${parts.join('＋')}＝${ans}` : `每個方向選兩條線：${T(a)}×${T(b)}×${T(c)}＝${ans}`, tip: cubes ? '邊長 1 的有幾個？邊長 2 的可以放在幾個位置？一直算到最大。' : '長方體由三個方向各選「起點和終點」決定，把三個方向的選法相乘。', x: 1 };
-    },
-    diag(r, t) {
-      const M = Math.round(lerp(4, 8, t)), a = int(r, 2, M), b = int(r, 2, M), c = int(r, 2, M);
-      if (a === b && b === c) return null;
-      const g = box(a, b, c), hi = cells(g).filter(([i, j, k]) => { const lo = Math.max(i * b * c, j * a * c, k * a * b), up = Math.min((i + 1) * b * c, (j + 1) * a * c, (k + 1) * a * b); return lo < up; });
-      const G = [gcd(a, b), gcd(b, c), gcd(a, c), gcd(gcd(a, b), c)];
-      return { ...solid(g), k: [a, b, c].sort().join(), ans: hi.length, ask: `一根細針從 ${a}×${b}×${c} 長方體的一個角，直直穿到<b>最遠的對角</b>，會穿過幾個方塊？`, note: '只碰到邊或角不算穿過。', why: `a＋b＋c－兩兩最大公因數＋三者最大公因數：${a}＋${b}＋${c}－${G[0]}－${G[1]}－${G[2]}＋${G[3]}＝${hi.length}`, tip: '每穿過一個平面就進入新的方塊，但同時穿過兩個平面（碰到邊）只算一次。', x: 1, hi };
-    },
-    drill(r, t, L) {
-      const d = drillFor(r, t, L); if (!d) return null;
-      const s = d.size;
-      return { ...solid(d.g), k: key(d.g), ans: d.n, ask: `${s}×${s}×${s} 的大正方體被打了洞，每個洞都<b>直直貫穿到對面</b>。還剩幾個方塊？`, note: `從上面打 ${d.h[0]} 個洞，從前面打 ${d.h[1]} 個，從右邊打 ${d.h[2]} 個。`, why: layerText(layers(d.g), d.n), tip: '一層一層畫平面圖。從上面打的洞每層都有，從旁邊打的洞只影響那一層。', x: 1 };
-    },
-    drillS(r, t, L) {
-      const d = drillFor(r, t * .8, L); if (!d) return null;
-      const s = d.size, f = faces(d.g), ans = sum(f);
-      return { ...solid(d.g), k: key(d.g), ans, unit: '面', ask: `${s}×${s}×${s} 的大正方體被打了貫穿的洞。<b>連同洞的內壁和底面</b>，一共露出幾個正方形的面？`, note: `每個洞都直直貫穿到對面：上面 ${d.h[0]} 個，前面 ${d.h[1]} 個，右邊 ${d.h[2]} 個。`, why: `朝上下各 ${f[0]}、朝前後各 ${f[2]}、朝左右各 ${f[4]}，(${f[0]}＋${f[2]}＋${f[4]})×2＝${ans}`, tip: '分成朝上、朝前、朝右三種面，每種算完乘 2。洞和洞交會的地方沒有內壁。', x: 1 };
-    },
-    drillP(r, t, L) {
-      const d = drillFor(r, t * .7, L), k = int(r, 1, 4); if (!d) return null;
-      const s = d.size, hi = cells(d.g).filter(q => open(d.g, ...q) === k);
-      if (hi.length < 4) return null;
-      return { ...solid(d.g), k: key(d.g) + k, ans: hi.length, ask: `${s}×${s}×${s} 的大正方體打洞後，把外表、底面和<b>洞的內壁</b>都塗色再拆開。<b>剛好 ${k} 面</b>有顏色的方塊有幾個？`, note: `每個洞都直直貫穿到對面：上面 ${d.h[0]} 個，前面 ${d.h[1]} 個，右邊 ${d.h[2]} 個。`, why: `每一層符合的個數（從下往上）：${layers(d.g, hi).join('＋')}＝${hi.length}`, tip: '一層一層畫平面圖，每個方塊用 6 減掉相鄰方塊的數量。', x: 1, hi };
-    },
-    pp(r, t) {
-      const list = [[2, 2, 1], [2, 3, 1], [1, 3, 3], [2, 2, 2], [3, 3, 1], [1, 3, 4], [2, 2, 3], [2, 3, 2], [2, 4, 2], [2, 2, 4], [3, 3, 2], [2, 3, 3], [2, 2, 5], [2, 3, 4], [2, 4, 3], [3, 4, 2], [3, 3, 3]];
-      const [a, b, c] = list[Math.min(list.length - 1, Math.max(0, Math.round(t * (list.length - 1)) + int(r, -1, 1)))];
-      let p = 1, q = 1;
-      for (let i = 1; i <= a; i++) for (let j = 1; j <= b; j++) { p *= i + j + c - 1; q *= i + j - 1; const g = gcd(p, q); p /= g; q /= g; }
-      const m = sq(1, () => 0), M = Array.from({ length: a }, () => Array(b).fill(0));
-      for (let y = 0; y < a; y++) for (let x = 0; x < b; x++) M[y][x] = Math.max(0, Math.min(y ? M[y - 1][x] : c, x ? M[y][x - 1] : c) - (r() < .4 ? 1 : 0));
-      if (!M[0][0]) return null;
-      return { ...solid(fromMap(M, c)), k: [a, b, c].join(), ans: p, unit: '種', ask: `在 ${b}×${a} 的牆角底板上堆方塊，最高 ${c} 層。往前或往右<b>只能一樣高或變矮</b>，一共有幾種堆法？`, note: '圖中是其中一種。完全不放也算一種。', why: `平面分割（MacMahon 公式）：把每格的 (i＋j＋${c}－1)÷(i＋j－1) 相乘，得到 ${p} 種`, tip: 'MacMahon 公式：對底板每格 (i, j)，把 (i＋j＋c－1)÷(i＋j－1) 全部相乘。' };
-    }
+    drill: (r, t, L) => drillQ(r, t, L, false),
+    cut: (r, t, L) => drillQ(r, t, L, true)
   };
+  // 幼稚園用三選一，其他自己輸入
+  const numbers = (r, L, q) => { if (L) return q; const s = new Set([q.ans]); while (s.size < 3) { const v = q.ans + int(r, -2, 2); if (v > 0) s.add(v); } q.pick = [...s].sort((a, b) => a - b).map(v => ({ v, s: String(v) })); return q; };
 
-  const cache = [];
-  // 產生某難度的 100 題：題型平均穿插，數字隨題號變難，不會重複
-  const level = L => {
-    if (cache[L]) return cache[L];
-    const mix = MIX[L], names = Object.keys(mix), made = {}, seenKey = new Set(), out = [];
-    names.forEach(n => { made[n] = 0; });
-    for (let i = 0; i < 100; i++) {
-      const type = names.reduce((a, b) => ((made[b] + .5) / mix[b] < (made[a] + .5) / mix[a] ? b : a));
-      const t = Math.min(1, made[type]++ / Math.max(1, mix[type] - 1));
-      const r = rng(1000003 * (L + 1) + 7919 * (i + 1));
-      let q = null, guard = 0;
-      while (!q) {
-        if (++guard > 60000) throw new Error('出題失敗 ' + L + '-' + i + ' ' + type);
-        // 試太久就放寬一點難度
-        q = GEN[type](r, Math.max(0, Math.min(1, t + (r() - .5) * Math.min(.9, guard / 900))), L);
-        if (q && seenKey.has(type + q.k)) q = null;
-      }
-      seenKey.add(type + q.k);
-      out.push(Object.assign(q, { type, L, i, unit: q.unit || '個' }));
-    }
-    return cache[L] = out;
+  /* --- 模式一：看三視圖選立體圖 --- */
+  // 三視圖都是由上到下、由左到右的格子：上面看（下緣是前面）、前面看、右邊看（左緣是前面）
+  const views = g => [
+    Array.from({ length: g.D }, (_, y) => Array.from({ length: g.W }, (_, x) => { for (let z = 0; z < g.H; z++) if (has(g, x, y, z)) return 1; return 0; })),
+    Array.from({ length: g.H }, (_, i) => Array.from({ length: g.W }, (_, x) => { for (let y = 0; y < g.D; y++) if (has(g, x, y, g.H - 1 - i)) return 1; return 0; })),
+    Array.from({ length: g.H }, (_, i) => Array.from({ length: g.D }, (_, j) => { for (let x = 0; x < g.W; x++) if (has(g, x, g.D - 1 - j, g.H - 1 - i)) return 1; return 0; }))
+  ];
+  // turn：把實物轉 90 度，讓「前」畫在右側那一面
+  const turn = g => { const q = grid(g.D, g.W, g.H); for (const [x, y, z] of cells(g)) put(q, y, g.W - 1 - x, z); return q; };
+  const back = g => { const q = grid(g.D, g.W, g.H); for (const [x, y, z] of cells(g)) put(q, g.D - 1 - y, x, z); return q; };
+  const fair = m => { // 畫出來每一柱（含空格）都看得到
+    const g = fromMap(m), D = m.length, W = m[0].length;
+    if (!(m[0].some(Boolean) && m[D - 1].some(Boolean) && m.some(q => q[0]) && m.some(q => q[W - 1]))) return false;
+    for (let y = 0; y < D; y++) for (let x = 0; x < W; x++) if (seen(g, x, y, m[y][x] - 1, 0) < .18) return false;
+    return true;
   };
-  return { V, LEVELS, MIX, level, fromMap, cells, show, plate, solid, box, has, viewWays, viewMin, PAT, seenCube };
+  const toMap = g => Array.from({ length: g.D }, (_, y) => Array.from({ length: g.W }, (_, x) => { let h = 0; while (has(g, x, y, h)) h++; return h; }));
+  // 兩個方向畫出來都看得清楚的積木，給「前」會換位置的題目用
+  const both = (r, W, D, H) => {
+    const m = Array.from({ length: D }, () => Array.from({ length: W }, () => r() < .2 ? 0 : int(r, 1, H)));
+    for (let n = 0; n < 40; n++) {
+      const g = fromMap(m, H), q = turn(g), low = [];
+      for (let y = 0; y < D; y++) for (let x = 0; x < W; x++) if (seen(g, x, y, m[y][x] - 1, 0) < .18 || seen(q, y, W - 1 - x, m[y][x] - 1, 0) < .18) low.push([x, y]);
+      if (!low.length) return { m, g };
+      const [x, y] = low[int(r, 0, low.length - 1)]; if (++m[y][x] > H) return null;
+    }
+    return null;
+  };
+  const NAMES = ['上面', '前面', '右邊'];
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const tall = (v, H) => { const p = a => [...Array.from({ length: H - a.length }, () => a[0].map(() => 0)), ...a]; return [v[0], p(v[1]), p(v[2])]; };
+
+  const choose = (r, t, L, i) => {
+    const C = [[2, 3, 2, 3, 2, 2], [2, 3, 3, 3, 2, 3], [3, 3, 3, 3, 3, 3], [3, 4, 3, 4, 3, 4], [4, 4, 3, 4, 3, 4], [4, 4, 4, 4, 4, 5], [4, 5, 4, 5, 4, 5], [4, 5, 4, 4, 3, 4], [4, 5, 5, 5, 4, 5]][L];
+    const W = Math.round(lerp(C[0], C[1], t)), D = Math.round(lerp(C[2], C[3], t)), H = Math.round(lerp(C[4], C[5], t)), n = L ? 4 : 3;
+    const holey = L === 7 ? i % 10 % 3 === 2 : L === 8 && i % 2 === 1, mix = L > 6;
+    // 目標：wrong 個錯誤選項裡，至少 near 個有兩面和正解相同
+    const near = [0, 0, 1, 1, 2, 3, 3, 3, 3][L], easy = L < 2;
+    const side = () => L < 6 ? 0 : mix ? int(r, 0, 1) : i % 2;
+    let goal, make, ok;
+    if (holey) {
+      const s = L === 7 ? 4 : Math.round(lerp(4, 6, t)), d = [s, s, s], seed = drillGrid(r, d, [0, 1, 2].map(() => int(r, 2, L === 7 ? 3 : 4))), base = seed && plain(d, seed.list);
+      if (!base) return null; base.g.list = base.list;
+      goal = base.g; ok = g => g; make = from => {
+        if (!from.list) return null; const l = from.list.map(h => h.slice()), h = l[int(r, 0, l.length - 1)], a = int(r, 1, 2); h[a] += r() < .5 ? 1 : -1;
+        if (h[a] < 0 || h[a] >= s || l.some(o => o !== h && same(o, h))) return null;
+        const q = plain(d, l); return q && Object.assign(q.g, { list: l });
+      };
+    } else {
+      const base = mix ? both(r, W, D, H) : heap(r, W, D, H, .2, L ? .16 : .22); if (!base || !fair(base.m) || Math.max(...base.m.flat()) < (L ? 2 : 1)) return null;
+      goal = base.g; make = from => {
+        if (easy && r() < .5) { const o = heap(r, W, D, H, .2, .16); return o && fair(o.m) ? o.g : null; }
+        const m = toMap(from), y = int(r, 0, from.D - 1), x = int(r, 0, from.W - 1), y2 = int(r, 0, from.D - 1), x2 = int(r, 0, from.W - 1);
+        if (r() < .6) m[y][x] = int(r, 0, H); else [m[y][x], m[y2][x2]] = [m[y2][x2], m[y][x]];
+        if (easy) m[y2][x2] = int(r, 0, H);
+        return fair(m) ? fromMap(m, H) : null;
+      };
+    }
+    // goal 是「畫出來的樣子」，真正的前面由 f 決定
+    const f0 = side(); if (mix && !holey && f0) goal = turn(goal);
+    const real = (g, f) => f ? back(g) : g;
+    const target = views(real(goal, f0)), opts = [{ g: goal, f: f0, bad: [] }];
+    // 太規則的題目沒有鑑別度：前面和右邊都要有高低變化
+    const flat = v => v[0].every((_, x) => v.reduce((a, q) => a + q[x], 0) === v.reduce((a, q) => a + q[0], 0));
+    if (L > 1 && !holey && flat(target[1]) + flat(target[2]) > (L < 4 ? 1 : 0)) return null;
+    let close = 0;
+    for (let tries = 0; opts.length < n && tries < 500; tries++) {
+      const from = L > 2 && opts.length === n - 1 && opts.length > 1 && tries % 3 ? opts[1] : opts[0], f = side();
+      let q = make(from.g); if (!q) continue;
+      // 兩張圖的「前」方向不同時，要先把積木轉過去再畫
+      if (f !== from.f) { q = f ? turn(q) : back(q); if (!holey && !fair(toMap(q))) continue; }
+      const v = views(real(q, f)), bad = [0, 1, 2].filter(i => !same(v[i], target[i]));
+      if (!bad.length || opts.some(o => o.f === f && same([...o.g.o], [...q.o]))) continue;
+      if (opts.some(o => same(tall(views(real(o.g, o.f)), 9), tall(v, 9)))) continue;
+      if (easy && bad.length < 2) continue;
+      if (close < near && bad.length > 1 && tries < 420) continue;
+      if (L > 3 && tries < 260 && opts.length > 1 && opts.slice(1).every(o => same(o.bad, bad))) continue; // 錯的地方要分散
+      if (bad.length === 1) close++;
+      opts.push({ g: q, f, bad });
+    }
+    if (opts.length < n || close < near || mix && opts.every(o => o.f === f0)) return null;
+    const right = opts[0]; shuffle(r, opts);
+    const ans = opts.indexOf(right), T = 'ABCD', g = real(right.g, right.f), mixed = opts.some(o => o.f !== opts[0].f);
+    const list = opts.map(o => ({ ...solid(o.g), front: o.f, bad: o.bad, hull: holey ? [o.g.W, o.g.D, o.g.H] : null }));
+    return {
+      views: trim(target), opts: list, k: JSON.stringify(target) + (easy ? list.map(o => o.vox.join('')).sort() : ''), ans, ...solid(g), turned: right.f, hull: holey ? [g.W, g.D, g.H] : null,
+      ask: '哪一個立體圖<b>符合</b>這三個方向的樣子？', note: mixed ? '注意：每張圖標「前」的位置不一樣。' : L === 6 ? `標「前」的那一面，就是「從前面看」${right.f ? '，這題在右邊' : ''}。` : '標「前」的那一面，就是「從前面看」。',
+      why: `${T[ans]} 三個方向都符合。` + opts.map((o, i) => i === ans ? '' : `${T[i]} ${o.bad.length > 2 ? '三面都不同' : `的${o.bad.map(b => NAMES[b]).join('和')}不同`}`).filter(Boolean).join('，') + '。',
+      tip: holey ? '先看上面的洞在哪一格，刪掉不對的，再比對前面和右邊的洞。' : '先用「從上面看」刪掉底板形狀不對的，再比每一行最高有幾層。'
+    };
+  };
+  const trim = v => { let a = v[1], b = v[2]; while (a.length > 1 && !a[0].some(Boolean) && !b[0].some(Boolean)) { a = a.slice(1); b = b.slice(1); } return [v[0], a, b]; };
+
+  // 逐題產生時不能互相比對，所以把會重複的題號預先換一組種子
+  const SALT = { 7: {9:1,24:1,26:1,44:1,47:1,49:1,50:2,51:1,56:1,57:1,60:1,61:1,71:1,73:3,83:1,87:1,107:1,113:1,119:2,121:1,131:1,134:2,141:1,144:1}, 8: {26:1,34:1,48:2,54:1,58:1,62:1,66:1,72:1,74:1,112:1} };
+  const cache = {}, single = {};
+  const build = (M, L, i, type, t, used) => {
+    const r = rng(1000003 * (L + 1) + 7919 * (i + 1) + (M === 'v' ? 555555 : 77777) + 104729 * (SALT[L]?.[i] || 0));
+    for (let guard = 1; guard < 60000; guard++) {
+      // 試太久就放寬一點難度
+      const q = (M === 'v' ? choose : GEN[type])(r, Math.max(0, Math.min(1, t + (r() - .5) * Math.min(.9, guard / 900))), L, i);
+      if (q && !used.has(type + q.k)) { used.add(type + q.k); return Object.assign(q, { M, type, L, i }); }
+    }
+    throw new Error('出題失敗 ' + M + L + '-' + i);
+  };
+  // 難度最高的選圖題比較花時間，一次只產生一題（測試已確認 150 題不重複）
+  const lazy = (M, L) => M === 'v' && L > 6;
+  // 產生某模式某難度的 150 題：題型平均穿插，隨題號變難，不會重複
+  const level = (M, L) => {
+    if (cache[M + L]) return cache[M + L];
+    if (lazy(M, L)) return cache[M + L] = Array.from({ length: TOTAL }, (_, i) => question(M, L, i));
+    const mix = M === 'v' ? { choose: TOTAL } : MIX[L], names = Object.keys(mix), made = {}, used = new Set(), out = [];
+    names.forEach(n => { made[n] = 0; });
+    for (let i = 0; i < TOTAL; i++) {
+      const type = names.reduce((a, b) => ((made[b] + .5) / mix[b] < (made[a] + .5) / mix[a] ? b : a));
+      out.push(build(M, L, i, type, Math.min(1, made[type]++ / Math.max(1, mix[type] - 1)), used));
+    }
+    return cache[M + L] = out;
+  };
+  const question = (M, L, i) => lazy(M, L) ? single[M + L + '.' + i] ||= build(M, L, i, 'choose', i / (TOTAL - 1), new Set()) : level(M, L)[i];
+  return { V, TOTAL, LEVELS, level, question, fromMap, show, solid, box, views, back, seen, seenCube, has };
 })();
 </script>
 <script>
@@ -553,13 +476,19 @@ const ICON = {
 const star = (on, cls = '', d = 0) => `<svg viewBox="0 0 24 24" class="${on ? cls : 'no'}" style="animation-delay:${d}ms"><path d="M12 1.800l3.100 6.500 7.100.9-5.200 4.900 1.300 7.100L12 17.800l-6.300 3.400L7 14.100 1.800 9.200l7.100-.9z"/></svg>`;
 
 /* ---------- 存檔 ---------- */
-const KEY = 'cube-count.v1';
-let S = { s: LV.map(() => '0'.repeat(100)), sc: 0, best: 0, mute: false, last: null };
-try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.s) && o.s.length === LV.length && o.s.every(x => /^[0-4]{100}$/.test(x))) S = Object.assign(S, o); } catch (e) { }
+const KEY = 'cube-count.v2', N = Engine.TOTAL, blank = () => LV.map(() => '0'.repeat(N));
+let S = { v: blank(), c: blank(), M: 'v', sc: 0, best: 0, mute: false, tap: 0, last: null };
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+{ // 舊版題庫已更換，只沿用總分和聲音設定
+  const o = read(KEY), old = o ? null : read('cube-count.v1'), good = x => Array.isArray(x) && x.length === LV.length && x.every(q => typeof q === 'string' && q.length === N && /^[0-4]+$/.test(q));
+  if (o && good(o.v) && good(o.c)) S = Object.assign(S, o); else if (old) { S.sc = +old.sc || 0; S.best = +old.best || 0; S.mute = !!old.mute; S.tap = +old.tap || 0; }
+}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
-// 每題狀態：0 沒做過，1 到 3 顆星，4 看過解答
-const st = (L, i) => +S.s[L][i], solved = v => v > 0 && v < 4, starsOf = v => v === 4 ? 0 : v;
-const doneN = L => [...S.s[L]].filter(v => solved(+v)).length, starN = L => [...S.s[L]].reduce((a, v) => a + starsOf(+v), 0);
+// 每題狀態：0 沒做過，1 到 3 顆星，4 看過解答；M 是模式，v 選立體圖，c 算總數
+const MODES = { v: ['看三視圖，選立體圖', '從上、前、右三個方向，找出是哪一座'], c: ['看立體圖，算總數', '看不到的也要算，數出一共幾個方塊'] };
+const st = (L, i) => +S[S.M][L][i], solved = v => v > 0 && v < 4, starsOf = v => v === 4 ? 0 : v;
+const setSt = (L, i, v) => { const a = S[S.M]; a[L] = a[L].slice(0, i) + v + a[L].slice(i + 1); };
+const doneN = L => [...S[S.M][L]].filter(v => solved(+v)).length, starN = L => [...S[S.M][L]].reduce((a, v) => a + starsOf(+v), 0);
 
 /* ---------- 音效：全部即時合成 ---------- */
 let ac, out;
@@ -597,11 +526,11 @@ class Stage {
     const now = performance.now();
     if (!keep) this.vox = [];
     const top = Math.max(1, ...vox.map(v => v[2])), n = vox.length, tot = calm.matches ? 0 : Math.min(620, 160 + n * 22);
-    const list = vox.map((v, i) => ({ x: v[0], y: v[1], z: v[2], c: v[3] + base, st: 0, m: 0, f: -1e9, t0: drop ? now + tot * (v[2] / (top + 1) + (i % 9) / 9 / (top + 1)) : -1e9 }));
+    const list = vox.map((v, i) => ({ x: v[0], y: v[1], z: v[2], c: v[3] + base, m: 0, f: -1e9, t0: drop ? now + tot * (v[2] / (top + 1) + (i % 9) / 9 / (top + 1)) : -1e9 }));
     this.vox.push(...list); if (plates) this.plates = plates;
     this.index(); this.busy = now + (drop ? tot + 420 : 0); this.dirty = true; this.fitNow = !keep;
     if (!keep) { this.ex = this.exTo = 0; this.yaw = this.yawTo = YAW; this.pitch = this.pitchTo = PITCH; }
-    if (drop) for (let z = 0; z <= top; z++) setTimeout(() => this.on && this.vox.includes(list[0]) && sfx.thunk(z), tot * (z + .5) / (top + 1) + 130);
+    if (drop) for (let z = 0; z <= top; z++) setTimeout(() => this.on && !this.opt.quiet && this.vox.includes(list[0]) && sfx.thunk(z), tot * (z + .5) / (top + 1) + 130);
     return list;
   }
   index() { this.map = new Map(this.vox.map(v => [v.x + v.y * 64 + v.z * 4096, v])); this.sorted = null; const a = this.vox; this.top = Math.max(1, ...a.map(v => v.z + 1)); this.low = Math.min(...a.map(v => v.z)); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of this.plates) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0] + p[2]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1] + p[3]); } if (!this.plates.length) for (const v of a) { x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x + 1); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y + 1); } this.bx = [x0, x1, y0, y1]; }
@@ -611,6 +540,7 @@ class Stage {
     let a = 1e9, b = -1e9, t = 1e9, u = -1e9; const add = (x, y, z) => { const X = x * c - y * s, Y = (x * s + y * c) * e - z * k; a = Math.min(a, X); b = Math.max(b, X); t = Math.min(t, Y); u = Math.max(u, Y); };
     for (const p of this.plates) for (const i of [0, 1]) for (const j of [0, 1]) add(p[0] + p[2] * i, p[1] + p[3] * j, 0);
     for (const v of this.vox) for (const i of [0, 1]) for (const j of [0, 1]) { add(v.x + i, v.y + j, v.z + 1); if (!this.plates.length) add(v.x + i, v.y + j, v.z); }
+    if (this.front !== undefined) { const p = this.plates[0], q = 1.15; this.front ? add(p[0] + p[2] + q, p[1] + p[3] / 2, 0) : add(p[0] + p[2] / 2, p[1] + p[3] + q, 0); }
     const s0 = Math.min(W / (b - a), H / (u - t), this.opt.max || 84), to = { s: s0, x: pl + W / 2 - (a + b) / 2 * s0, y: pt + H / 2 - (t + u) / 2 * s0 };
     if (!this.A || this.fitNow) this.A = to; else for (const q in to) { this.A[q] = mix(this.A[q], to[q], .18); if (Math.abs(this.A[q] - to[q]) > .15) this.dirty = true; }
     this.fitNow = false;
@@ -624,7 +554,7 @@ class Stage {
     const { g } = this; if (!this.w || !this.vox.length) { if (this.w) g.clearRect(0, 0, this.cv.width, this.cv.height); this.dirty = false; return; }
     this.dirty = false;
     if (this.ex !== this.exTo) { const d = this.exTo - this.ex; this.ex = Math.abs(d) < .004 || calm.matches ? this.exTo : this.ex + d * .17; this.dirty = true; }
-    for (const a of ['yaw', 'pitch']) if (this[a + 'To'] !== undefined && this[a] !== this[a + 'To']) { const d = this[a + 'To'] - this[a]; this[a] = Math.abs(d) < .002 ? this[a + 'To'] : this[a] + d * .3; this.dirty = true; }
+    for (const a of ['yaw', 'pitch']) if (this[a + 'To'] !== undefined && this[a] !== this[a + 'To']) { const d = this[a + 'To'] - this[a]; this[a] = Math.abs(d) < .002 ? this[a + 'To'] : this[a] + d * (this.ease || .3); this.dirty = true; }
     this.fit();
     const c = Math.cos(this.yaw), s = Math.sin(this.yaw), e = Math.sin(this.pitch), k = Math.cos(this.pitch), ex = this.ex, sc = mix(this.A.s, this.B.s, ex), r = this.r;
     const ux = [c * sc, s * e * sc], uy = [-s * sc, c * e * sc], uz = [0, -k * sc];
@@ -641,12 +571,12 @@ class Stage {
       for (let i = 1; i < p[3]; i++) { const a = P(p[0], p[1] + i, L, L); g.moveTo(...a); g.lineTo(a[0] + ux[0] * p[2], a[1] + ux[1] * p[2]); }
       g.stroke(); g.globalAlpha = 1;
     }
-    if (ex < .6 && !this.opt.sketch) { g.fillStyle = INK; g.globalAlpha = .2 * (1 - ex / .6); g.beginPath(); for (const v of this.vox) if (!v.z && v.st !== 2 && now > v.t0 + 200) { let h = 1; while (this.at(v.x, v.y, h) && h < 9) h++; const a = P(v.x + 1, v.y, 0, 0), w = h * .3; g.moveTo(...a); g.lineTo(a[0] + ux[0] * w, a[1] + ux[1] * w); g.lineTo(a[0] + ux[0] * w + uy[0], a[1] + ux[1] * w + uy[1]); g.lineTo(a[0] + uy[0], a[1] + uy[1]); g.closePath(); } g.fill(); g.globalAlpha = 1; }
+    if (ex < .6 && !this.opt.sketch) { g.fillStyle = INK; g.globalAlpha = .2 * (1 - ex / .6); g.beginPath(); for (const v of this.vox) if (!v.z && now > v.t0 + 200) { let h = 1; while (this.at(v.x, v.y, h) && h < 9) h++; const a = P(v.x + 1, v.y, 0, 0), w = h * .3; g.moveTo(...a); g.lineTo(a[0] + ux[0] * w, a[1] + ux[1] * w); g.lineTo(a[0] + ux[0] * w + uy[0], a[1] + ux[1] * w + uy[1]); g.lineTo(a[0] + uy[0], a[1] + uy[1]); g.closePath(); } g.fill(); g.globalAlpha = 1; }
     const sg = (s >= 0 ? 1 : -1) + ',' + (c >= 0 ? 1 : -1);
     if (!this.sorted || this.sg !== sg) { const [a, b] = sg.split(',').map(Number); this.sg = sg; this.sorted = this.vox.slice().sort((p, q) => p.z - q.z || (p.x - q.x) * a || (p.y - q.y) * b); }
     const sx = s >= 0 ? 1 : -1, sy = c >= 0 ? 1 : -1, quads = this.quads = [], lw = clamp(sc / 22, .8, 2.2);
     const settled = now > (this.busy || 0);
-    const block = (v, dx, dy, z) => { if (ex > .03 && dy === 0 && dx === 0 && !(v.st === 2 && ex < .5)) return false; const n = this.at(v.x + dx, v.y + dy, z); return n && (settled || n.t0 < -1) && (n.st === 2) === (v.st === 2); };
+    const block = (v, dx, dy, z) => { if (ex > .03 && dy === 0 && dx === 0) return false; const n = this.at(v.x + dx, v.y + dy, z); return n && (settled || n.t0 < -1); };
     for (const v of this.sorted) {
       let o = P(v.x, v.y, v.z, v.z), al = 1, grow = 0;
       if (v.t0 > 0) { const p = (now - v.t0) / 300; if (p < 0) { this.dirty = true; continue; } if (p < 1) { this.dirty = true; al = Math.min(1, p * 3); const q = p < .62 ? 1 - (p / .62) ** 2 : -.09 * Math.sin((p - .62) / .38 * Math.PI) * -1; o = [o[0], o[1] - q * 3.2 * sc]; } }
@@ -658,19 +588,22 @@ class Stage {
       if (sx > 0) { if (!block(v, 1, 0, v.z)) F.push([[o[0] + gx[0], o[1] + gx[1]], gy, gz, .84 - .17 * c, 4]); } else if (!block(v, -1, 0, v.z)) F.push([o, gy, gz, .84 + .17 * c, 5]);
       if (sy > 0) { if (!block(v, 0, 1, v.z)) F.push([[o[0] + gy[0], o[1] + gy[1]], gx, gz, .84 + .17 * s, 2]); } else if (!block(v, 0, -1, v.z)) F.push([o, gx, gz, .84 - .17 * s, 3]);
       if (!block(v, 0, 0, v.z + 1)) F.push([[o[0] + gz[0], o[1] + gz[1]], gx, gy, 1.2, 0]);
-      if (v.st === 2) { g.globalAlpha = .1; g.fillStyle = css; for (const f of F) { quad(f[0], f[1], f[2]); g.fill(); } g.globalAlpha = .28; g.strokeStyle = css; g.lineWidth = lw * .7; for (const f of F) { quad(f[0], f[1], f[2]); g.stroke(); } g.globalAlpha = 1; continue; }
       g.globalAlpha = al;
       for (const f of F) {
         quad(f[0], f[1], f[2]);
         if (this.opt.sketch && !v.lit) { g.fillStyle = getComputedStyle(this.cv).backgroundColor; g.fill(); g.strokeStyle = css; g.lineWidth = lw * .9; g.stroke(); g.globalAlpha = .4; const j = q => q + Math.sin(q * 7.3 + f[4]) * 1.7; g.beginPath(); g.moveTo(j(f[0][0]), j(f[0][1])); g.lineTo(j(f[0][0] + f[1][0]), j(f[0][1] + f[1][1])); g.moveTo(j(f[0][0]), j(f[0][1])); g.lineTo(j(f[0][0] + f[2][0]), j(f[0][1] + f[2][1])); g.stroke(); g.globalAlpha = al; continue; }
-        const N = this.hull, inner = N && !v.m && (f[4] === 0 ? ex < .1 && v.z < N - 1 : f[4] === 4 ? v.x < N - 1 : f[4] === 5 ? v.x > 0 : f[4] === 2 ? v.y < N - 1 : v.y > 0);
+        const N = this.hull, inner = N && !v.m && (f[4] === 0 ? ex < .1 && v.z < N[2] - 1 : f[4] === 4 ? v.x < N[0] - 1 : f[4] === 5 ? v.x > 0 : f[4] === 2 ? v.y < N[1] - 1 : v.y > 0);
         g.fillStyle = tint(base, f[3] * (inner ? f[4] ? .56 : .6 : 1), fl * .8); g.fill();
-        if (!f[4] && ex < .5 && !fl && settled) { let w = 0; for (let i = 1; i < 4; i++) { let h = 0; while (h < 9) { const n = this.at(v.x - i, v.y, v.z + 1 + h); if (!n || n.st === 2) break; h++; } w = Math.max(w, h * .3 - i + 1); } if (w > 0) { w = Math.min(1, w); quad(f[0], many(f[1], w), f[2]); g.globalAlpha = .2 * (1 - ex * 2); g.fillStyle = INK; g.fill(); g.globalAlpha = al; quad(f[0], f[1], f[2]); } }
+        if (!f[4] && ex < .5 && !fl && settled) { let w = 0; for (let i = 1; i < 4; i++) { let h = 0; while (h < 9) { const n = this.at(v.x - i, v.y, v.z + 1 + h); if (!n) break; h++; } w = Math.max(w, h * .3 - i + 1); } if (w > 0) { w = Math.min(1, w); quad(f[0], many(f[1], w), f[2]); g.globalAlpha = .2 * (1 - ex * 2); g.fillStyle = INK; g.fill(); g.globalAlpha = al; quad(f[0], f[1], f[2]); } }
         g.strokeStyle = v.m ? INK : this.line; g.lineWidth = lw; g.stroke();
         if (al === 1) quads.push([f[0], f[1], f[2], v, f[4]]);
         if (v.m && v.mf === f[4]) this.word(f, String(v.m));
       }
       g.globalAlpha = 1;
+    }
+    if (this.front !== undefined && ex < .5) { // 標出「前面」是哪一邊
+      const p = this.plates[0], o = this.front ? P(p[0] + p[2] + .62, p[1] + p[3] / 2, 0, 0) : P(p[0] + p[2] / 2, p[1] + p[3] + .62, 0, 0), z = clamp(sc * .62, 15, 22); o[1] += Math.max(0, .5 - e) * 2.4 * z;
+      g.fillStyle = '#dd2b2b'; g.beginPath(); g.arc(o[0], o[1], z * .8, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.font = `600 ${z}px Huninn,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('前', o[0], o[1] + 1); g.textBaseline = 'alphabetic';
     }
     if (this.tags) { g.fillStyle = css; g.font = '700 26px Fredoka,sans-serif'; g.textAlign = 'center'; this.plates.forEach((p, i) => { const o = P(p[0] + p[2], p[1] + p[3], 0, 0); g.fillText(this.tags[i] + ' 個', o[0], Math.min(this.h - 6, o[1] + 32)); }); }
     if (ex > .3 && this.top > 1) { g.globalAlpha = (ex - .3) / .7; g.fillStyle = css; g.font = `600 15px Fredoka,Huninn,sans-serif`; g.textAlign = 'center'; this.B.o.forEach((b, i) => g.fillText(`第 ${i + 1} 層` + (this.sums ? `：${this.sums[i]}` : ''), b[2], b[3])); g.globalAlpha = 1; }
@@ -702,11 +635,11 @@ const redraw = () => stages.forEach(s => { s.dirty = true; if (s.opt.still && s.
 new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw); document.fonts?.ready.then(redraw);
 
 /* ---------- 畫面切換 ---------- */
-const TWO = ['#3f8ff0', '#3f7fe8', '#4a7be0', '#ff9f2e', '#ff8a5c', '#ffb52e', '#ffb52e', '#ffc94d', '#ef5b52'];
+const TWO = ['#3f8ff0', '#3f7fe8', '#4a7be0', '#ff9f2e', '#ff8a5c', '#ffb52e', '#ffb52e', '#ffc94d', '#ef5b52'], blockC = l => l === 8 ? '#6a7780' : LV[l].c, lineC = l => l === 8 ? '#0c1113' : INK;
 let L = 0, I = 0, Q = null, mode = 'home', combo = 0, run = 0, run10 = null;
 const body = c => { document.documentElement.style.setProperty('--c', LV[c].c); document.documentElement.style.setProperty('--on', LV[c].dark ? '#fff' : INK); $('play').classList.toggle('d8', c === 8); };
-const go = m => { mode = m; for (const s of ['home', 'map', 'play']) $(s).hidden = s !== m; $('sum').hidden = true; hero.on = m === 'home'; main.on = m === 'play'; run++; if (m === 'home') { drawHome(); hero.dirty = true; } if (m === 'map') drawMap(); if (m !== 'play') { scrollTo(0, 0); try { speechSynthesis.cancel(); } catch (e) { } } };
-const firstOpen = l => { const i = [...S.s[l]].findIndex(v => !solved(+v)); return i < 0 ? 0 : i; };
+const go = m => { mode = m; for (const s of ['home', 'map', 'play']) $(s).hidden = s !== m; $('sum').hidden = true; hero.on = m === 'home'; main.on = m === 'play'; run++; if (m === 'home') { drawHome(); hero.dirty = true; } if (m === 'map') drawMap(); if (m !== 'play') { tiles.forEach(s => { s.on = false; }); scrollTo(0, 0); try { speechSynthesis.cancel(); } catch (e) { } } };
+const firstOpen = l => { const i = [...S[S.M][l]].findIndex(v => !solved(+v)); return i < 0 ? 0 : i; };
 
 /* 首頁 */
 const hero = new Stage($('heroC'), { sketch: 1, max: 70, plate: false, pad: [30, 30, 30, 30] });
@@ -719,139 +652,172 @@ const heroCount = () => { wake(); const me = ++heroRun, a = hero.vox.slice().sor
 $('heroC').onclick = heroCount;
 const MINI = [[[2, 1], [1, 0]], [[3, 2, 1], [2, 1, 1], [1, 0, 0]], [[3, 3, 2], [3, 1, 1], [2, 1, 0]], [[4, 3, 2, 1], [3, 2, 2, 1], [3, 1, 1, 0], [1, 1, 0, 0]], [[1, 1, 3, 1, 1], [1, 2, 3, 2, 1], [3, 3, 4, 3, 1], [1, 2, 3, 1, 1], [1, 1, 1, 1, 1]], 3, 4, 5, 6];
 const mini = i => { if (Array.isArray(MINI[i])) return Engine.fromMap(MINI[i]); const n = MINI[i], g = Engine.box(n, n, n), H = [[[1, 1]], [[1, 2], [2, 1]], [[1, 1], [3, 3], [1, 3], [3, 1]], [[1, 1], [4, 4], [1, 4], [4, 1], [2, 3]]][n - 3]; for (const [a, b] of H) for (let t = 0; t < n; t++) { g.o[a + n * (b + n * t)] = 0; g.o[a + n * (t + n * b)] = 0; g.o[t + n * (a + n * b)] = 0; } return g; };
-$('lv').innerHTML = LV.map((l, i) => `<button class="lv" data-l="${i}" style="--c:${l.c};--on:${l.dark ? '#fff' : INK}"><canvas></canvas><strong>${l.name}</strong><span>${l.does}</span><em></em></button>`).join('');
+$('lv').innerHTML = LV.map((l, i) => `<button class="lv" data-l="${i}" style="--c:${l.c};--on:${l.dark ? '#fff' : INK}"><canvas></canvas><strong>${l.name}</strong><span></span><em></em></button>`).join('');
 $('lv').querySelectorAll('canvas').forEach((cv, i) => { const s = new Stage(cv, { still: 1, max: 34, plate: false, ink: '#fff', pad: [4, 8, 8, 8] }); s.cols = ['#ffffff']; s.on = false; const m = Engine.solid(mini(i)); s.load(m.vox, m.plates); });
-$('lv').onclick = e => { const b = e.target.closest('.lv'); if (!b) return; wake(); sfx.thunk(); L = +b.dataset.l; doneN(L) || [...S.s[L]].some(v => v !== '0') ? (body(L), go('map')) : start(L, 0); };
-const drawHome = () => { $('lv').querySelectorAll('em').forEach((e, i) => { const n = doneN(i); e.innerHTML = `<i><u style="width:${n}%"></u></i>${n}/100`; }); $('go').hidden = !S.last; if (S.last) $('go').textContent = `繼續 ${LV[S.last[0]].name} 第 ${S.last[1] + 1} 題`; };
-$('go').onclick = () => { wake(); start(...S.last); };
+$('lv').onclick = e => { const b = e.target.closest('.lv'); if (!b) return; wake(); sfx.thunk(); L = +b.dataset.l; doneN(L) || [...S[S.M][L]].some(v => v !== '0') ? (body(L), go('map')) : start(L, 0); };
+const drawHome = () => {
+  $('modes').innerHTML = Object.keys(MODES).map(m => `<button class="brick" role="tab" data-m="${m}" aria-selected="${S.M === m}">${MICON[m]}<span><strong>${MODES[m][0]}</strong>${MODES[m][1]}</span></button>`).join('');
+  $('lv').querySelectorAll('.lv').forEach((b, i) => { const n = doneN(i); b.querySelector('span').textContent = S.M === 'v' ? LV[i].v : LV[i].c2; b.querySelector('em').innerHTML = `<i><u style="width:${n / N * 100}%"></u></i>${n}/${N}`; });
+  $('go').hidden = !S.last; if (S.last) $('go').textContent = `繼續${S.last[0] === 'v' ? '選立體圖' : '算總數'}：${LV[S.last[1]].name} 第 ${S.last[2] + 1} 題`;
+};
+const MICON = {
+  v: '<svg viewBox="0 0 64 48"><g fill="var(--a)" stroke="#1d2a26" stroke-width="2.5"><path d="M4 4h12v12H4zM16 4h12v12H16zM4 16h12v12H4zM4 34h12v12H4zM16 34h12v12H16z"/></g><g stroke="#1d2a26" stroke-width="2.5" stroke-linejoin="round"><path fill="#fff" d="M47 8l13 7-13 7-13-7z"/><path fill="var(--a)" d="M34 15l13 7v16l-13-7z"/><path fill="var(--b)" d="M60 15l-13 7v16l13-7z"/></g></svg>',
+  c: '<svg viewBox="0 0 64 48"><g stroke="#1d2a26" stroke-width="2.5" stroke-linejoin="round"><path fill="#fff" d="M20 3l12 6-12 6-12-6zM32 21l12 6-12 6-12-6z"/><path fill="var(--a)" d="M8 9l12 6v24L8 33zM20 27l12 6v12l-12-6z"/><path fill="var(--b)" d="M32 9l-12 6v12l12-6zM44 27l-12 6v12l12-6z"/></g><text x="55" y="33" font-size="24" font-weight="700" text-anchor="middle" fill="#dd2b2b">4</text></svg>'
+};
+$('modes').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.m === S.M) return; wake(); S.M = b.dataset.m; save(); drawHome(); $('modes').querySelector(`[data-m=${S.M}]`).focus({ preventScroll: true }); sfx.thunk(); sfx.marimba(S.M === 'v' ? 5 : 7); };
+$('go').onclick = () => { wake(); S.M = S.last[0]; start(S.last[1], S.last[2]); };
 
 /* 題目地圖 */
 const drawMap = () => {
-  const n = doneN(L), nx = firstOpen(L); $('mname').textContent = LV[L].name; $('mdoes').textContent = `完成 ${n}/100 題，得到 ${starN(L)}/300 顆星`; $('mgo').textContent = n === 100 ? '看畢業證書' : `從第 ${nx + 1} 題開始`;
-  $('stages').innerHTML = Array.from({ length: 10 }, (_, s) => { const a = Array.from({ length: 10 }, (_, k) => s * 10 + k); return `<div class="st"><h3>第 ${s + 1} 關<span>${a.reduce((q, i) => q + starsOf(st(L, i)), 0)}/30 顆星</span></h3><div>${a.map(i => { const v = st(L, i); return `<button class="cell ${solved(v) ? 'ok' : i === nx ? 'now' : ''}" data-i="${i}" aria-label="第 ${i + 1} 題，${solved(v) ? v + ' 顆星' : '還沒完成'}">${i + 1}${solved(v) ? `<span class="stars">${[1, 2, 3].map(k => star(k <= v)).join('')}</span>` : ''}</button>`; }).join('')}</div></div>`; }).join('');
+  const n = doneN(L), nx = firstOpen(L); $('mname').textContent = LV[L].name; $('mdoes').textContent = `${MODES[S.M][0]}。完成 ${n}/${N} 題，得到 ${starN(L)}/${N * 3} 顆星`; $('mgo').textContent = n === N ? '看畢業證書' : `從第 ${nx + 1} 題開始`;
+  $('stages').innerHTML = Array.from({ length: N / 10 }, (_, s) => { const a = Array.from({ length: 10 }, (_, k) => s * 10 + k); return `<div class="st"><h3>第 ${s + 1} 關<span>${a.reduce((q, i) => q + starsOf(st(L, i)), 0)}/30 顆星</span></h3><div>${a.map(i => { const v = st(L, i); return `<button class="cell ${solved(v) ? 'ok' : i === nx ? 'now' : ''}" data-i="${i}" aria-label="第 ${i + 1} 題，${solved(v) ? v + ' 顆星' : '還沒完成'}">${i + 1}${solved(v) ? `<span class="stars">${[1, 2, 3].map(k => star(k <= v)).join('')}</span>` : ''}</button>`; }).join('')}</div></div>`; }).join('');
 };
 $('stages').onclick = e => { const b = e.target.closest('.cell'); if (b) { wake(); start(L, +b.dataset.i); } };
-$('mgo').onclick = () => { wake(); doneN(L) === 100 ? diploma() : start(L, firstOpen(L)); };
+$('mgo').onclick = () => { wake(); doneN(L) === N ? diploma() : start(L, firstOpen(L)); };
 $('mback').onclick = () => go('home');
 
 /* ---------- 遊戲 ---------- */
 const main = new Stage($('C'), { max: 92 });
-let val = '', miss = 0, hints = new Set(), marks = 0, over = false, t0 = 0, notes = {}, lastOK = 0;
-const start = (l, i) => { wake(); L = l; body(L); go('play'); run10 = { ok: 0, first: 0, t: 0, combo: 0, n: 0 }; combo = 0; ask(i); };
+let val = '', miss = 0, hints = new Set(), marks = 0, over = false, t0 = 0, notes = {}, tiles = [];
+const fresh = c => ({ ok: 0, t: 0, combo: c, n: 0 });
+const start = (l, i) => { wake(); L = l; body(L); go('play'); combo = 0; run10 = fresh(0); ask(i); };
 const ask = i => {
-  run++; I = i; Q = Engine.level(L)[I]; S.last = [L, I]; save();
-  val = ''; miss = 0; hints = new Set(); marks = 0; over = false; notes = {}; t0 = performance.now(); main.sums = null; sel = null;
+  run++; I = i; Q = Engine.question(S.M, L, I); S.last = [S.M, L, I]; save();
+  val = ''; miss = 0; hints = new Set(); marks = 0; over = false; notes = {}; sel = null; main.sums = main.tags = main.ease = null; main.front = undefined;
+  const pickView = !!Q.opts;
+  $('play').classList.toggle('vm', pickView); (pickView ? $('num').parentNode : $('stage')).append($('tools')); $('num').parentNode.insertBefore($('num'), $('msg'));
   $('where').textContent = `${LV[L].name} 第 ${I + 1} 題`; $('ask').innerHTML = Q.ask; $('note').textContent = Q.note; $('note').hidden = !Q.note;
-  main.cols = [L === 8 ? '#6a7780' : LV[L].c, TWO[L], '#ffffff']; if (Q.type === 'pattern') main.cols = [main.cols[0]]; main.hull = /^drill/.test(Q.type) ? Q.plates[0][2] : 0; main.tags = null; main.line = L === 8 ? '#0c1113' : INK;
-  main.cv.setAttribute('aria-label', '立體方塊圖，點方塊可以做記號');
-  $('views').hidden = !Q.views; $('views').className = ''; main.cv.style.visibility = Q.views ? 'hidden' : '';
-  main.pad = [16, 18, 62, 18];
-  if (Q.views) { main.vox = []; main.dirty = true; drawViews(); } else main.load(Q.vox, Q.plates, { drop: true });
-  $('picks').hidden = !Q.pick; $('keys').hidden = $('num').hidden = !!Q.pick; $('pad').hidden = false; $('res').hidden = true; $('give').hidden = true;
-  if (Q.pick) { $('picks').className = Q.pick.length === 2 ? 'two' : ''; $('picks').innerHTML = Q.pick.map(p => `<button class="brick" data-v="${p.v}" ${p.g !== undefined ? `style="background:${main.cols[p.g]}"` : ''}>${p.s}</button>`).join(''); }
-  $('coach').hidden = !!Q.views || S.tap > 5 || Q.type === 'pattern';
-  $('msg').textContent = Q.pick ? '點一個答案' : Q.unit; $('num').textContent = ''; $('num').className = '';
+  main.cols = [blockC(L), TWO[L]]; main.line = lineC(L); main.hull = Q.hull; main.pad = [16, 18, 62, 18];
+  $('views').hidden = !pickView; $('opts').hidden = !pickView; main.cv.style.visibility = pickView ? 'hidden' : '';
+  $('picks').hidden = !Q.pick; $('keys').hidden = $('num').hidden = !!Q.pick || pickView; $('pad').hidden = false; $('res').hidden = $('give').hidden = true;
   $('tally').hidden = $('tip').hidden = $('mark').hidden = true; $('maru').setAttribute('hidden', ''); $('say').hidden = L > 1 || !('speechSynthesis' in window);
-  const T = [['tip', '小提示']]; if (Q.x) T.unshift(['rot', '轉一轉'], ['lay', '拆開看']);
+  tiles.forEach(s => { s.on = false; });
+  if (pickView) { main.vox = []; main.dirty = true; drawViews(); drawOpts(); } else main.load(Q.vox, Q.plates, { drop: true });
+  if (Q.pick) $('picks').innerHTML = Q.pick.map(p => `<button class="brick" data-v="${p.v}">${p.s}</button>`).join('');
+  $('coach').hidden = pickView || S.tap > 5; $('msg').textContent = pickView ? '點選答案' : Q.pick ? '點一個答案' : '個'; $('num').textContent = ''; $('num').className = '';
+  const T = [['rot', '轉一轉'], ['tip', '小提示']]; if (!pickView) T.splice(1, 0, ['lay', '拆開看']);
   $('tools').innerHTML = T.map(([k, s]) => `<button class="brick" data-t="${k}" aria-label="${s}，使用後少一顆星">${ICON[k]}<span>${s}</span><i class="cost">-1${star(1)}</i></button>`).join('');
-  bar();
+  bar(); t0 = performance.now();
 };
 const bar = () => { const s = Math.floor(I / 10) * 10; $('pips').innerHTML = Array.from({ length: 10 }, (_, k) => { const v = st(L, s + k); return `<i class="${s + k === I ? 'now ' : ''}${solved(v) ? 'ok' : v === 4 ? 'miss' : ''}"></i>`; }).join(''); $('score').textContent = S.sc; $('combo').hidden = combo < 2; $('combo').textContent = `連對 ${combo}`; main.fever = combo >= 5 ? Math.min(1, .5 + combo * .05) : 0; main.dirty = true; };
 const again = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
 
 /* 三視圖 */
-const drawViews = () => {
-  const { T, F, S: R, H } = Q.views, box = $('stage'), wide = T[0].length + R.length, tall = T.length + H, w = Math.floor(clamp(Math.min((box.clientWidth - 90) / wide, (box.clientHeight - 150) / tall), 20, 62));
-  const face = a => Array.from({ length: H }, (_, r) => a.map(h => `<i class="${h >= H - r ? 'f' : ''}"></i>`).join('')).join(''), g = (n, s) => `<div class="g" style="--w:${w}px;grid-template-columns:repeat(${n},${w}px)">${s}</div>`;
-  $('views').innerHTML = `<figure><figcaption>從上面看</figcaption>${g(T[0].length, T.map((q, y) => q.map((c, x) => c ? `<button class="f" data-c="${x},${y}" aria-label="第 ${y + 1} 排第 ${x + 1} 格">${notes[x + ',' + y] || ''}</button>` : '<i></i>').join('')).join(''))}</figure><span></span><figure><figcaption>從前面看</figcaption>${g(F.length, face(F))}</figure><figure><figcaption>從右邊看</figcaption>${g(R.length, face(R.slice().reverse()))}</figure>`;
+const VN = ['從上面看', '從前面看', '從右邊看'];
+const drawViews = small => {
+  const v = Q.views, box = $('stage'), W = box.clientWidth, H = box.clientHeight, cols = v.map(a => a[0].length), rows = v.map(a => a.length), row = small || H < 340;
+  const w = small ? 13 : Math.floor(row ? clamp(Math.min((W - 60) / (cols[0] + cols[1] + cols[2]), (H - 40) / Math.max(...rows)), 12, 54) : clamp(Math.min((W - 90) / (cols[0] + cols[2]), (H - 110) / (rows[0] + rows[1])), 14, 64));
+  const fig = i => `<figure data-v="${i}"><figcaption>${VN[i]}</figcaption><div class="g" style="--w:${w}px;grid-template-columns:repeat(${cols[i]},${w}px)">${v[i].map((q, y) => q.map((c, x) => !c ? '<i></i>' : i || small ? '<i class="f"></i>' : `<button class="f" data-c="${x},${y}" aria-label="第 ${y + 1} 排第 ${x + 1} 格，點一下記高度">${notes[x + ',' + y] || ''}</button>`).join('')).join('')}</div></figure>`;
+  $('views').className = small ? 'done' : row ? 'row' : ''; $('views').style.setProperty('--k', blockC(L));
+  $('views').innerHTML = fig(0) + (row ? '' : '<span></span>') + fig(1) + fig(2);
 };
-$('views').onclick = e => { const b = e.target.closest('[data-c]'); if (!b || over) return; const k = b.dataset.c, n = ((notes[k] || 0) + 1) % (Q.views.H + 1); notes[k] = n; b.textContent = n || ''; const s = Object.values(notes).reduce((a, c) => a + c, 0); sfx.marimba(n + 2, .24); $('mark').hidden = !s; $('mark').innerHTML = `合計 <b>${s}</b> 清除`; };
-new ResizeObserver(() => { if (mode === 'play' && Q?.views && !over) drawViews(); }).observe($('stage'));
+$('views').onclick = e => { const b = e.target.closest('[data-c]'); if (!b || over) return; const k = b.dataset.c, n = ((notes[k] || 0) + 1) % (Q.views[1].length + 1); notes[k] = n; b.textContent = n || ''; sfx.marimba(n + 2, .24); };
+new ResizeObserver(() => { if (mode === 'play' && Q?.opts && !over) drawViews(); }).observe($('stage'));
+
+/* 立體圖選項：四張一起轉 */
+$('opts').innerHTML = [...'ABCD'].map((c, i) => `<button class="brick" data-v="${i}" aria-label="選項 ${c}"><canvas></canvas><u>${c}</u></button>`).join('');
+tiles = [...$('opts').querySelectorAll('canvas')].map((cv, i) => { const s = new Stage(cv, { max: 60, quiet: i > 0, pad: [16, 14, 12, 20] }); s.on = false; return s; });
+const drawOpts = () => { $('opts').className = 'n' + Q.opts.length; [...$('opts').children].forEach((b, i) => { const o = Q.opts[i], s = tiles[i]; b.hidden = !o; b.disabled = false; b.className = 'brick'; if (!o) return; s.on = true; s.cols = [blockC(L)]; s.line = lineC(L); s.hull = o.hull; s.front = o.front; s.load(o.vox, o.plates, { drop: true }); }); };
+let turn = null, dragged = false;
+$('opts').addEventListener('pointerdown', e => { wake(); dragged = false; if (hints.has('rot') && !over) turn = { x: e.clientX, y: e.clientY, yaw: tiles[0].yawTo, pitch: tiles[0].pitchTo }; });
+addEventListener('pointermove', e => { if (!turn) return; const dx = e.clientX - turn.x, dy = e.clientY - turn.y; if (Math.hypot(dx, dy) > 9) dragged = true; if (dragged) tiles.forEach(s => { s.yawTo = turn.yaw - dx * .011; s.pitchTo = clamp(turn.pitch + dy * .008, 0, Math.PI / 2); s.dirty = true; }); });
+for (const x of ['pointerup', 'pointercancel']) addEventListener(x, () => { turn = null; });
+$('opts').onclick = e => { const b = e.target.closest('button'); if (!b || over) return; if (dragged) { dragged = false; return; } check(+b.dataset.v, b); };
 
 /* 點方塊做記號、拖曳旋轉 */
 let sel = null;
-const mark = (h, force) => { const [v, f] = h; if (over || v.t0 > performance.now()) return; if (v.m && force) return; if (v.m) { const n = v.m; v.m = 0; marks--; main.vox.forEach(o => { if (o.m > n) o.m--; }); sfx.key(); } else { S.tap = (S.tap || 0) + 1; $('coach').hidden = true; v.m = ++marks; v.mf = f; v.f = performance.now(); sfx.marimba((marks - 1) % 15, .3); buzz(8); } main.dirty = true; $('mark').hidden = !marks; $('mark').innerHTML = `數到 <b>${marks}</b> 清除`; };
+const mark = (h, force) => { const [v, f] = h; if (over || v.t0 > performance.now()) return; if (v.m && force) return; if (v.m) { const n = v.m; v.m = 0; marks--; main.vox.forEach(o => { if (o.m > n) o.m--; }); sfx.key(); } else { S.tap++; $('coach').hidden = true; v.m = ++marks; v.mf = f; v.f = performance.now(); sfx.marimba((marks - 1) % 15, .3); buzz(8); } main.dirty = true; $('mark').hidden = !marks; $('mark').innerHTML = `數到 <b>${marks}</b> 清除`; };
 const pos = e => { const r = main.cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 main.cv.onpointerdown = e => { wake(); main.cv.setPointerCapture(e.pointerId); sel = { x: e.clientX, y: e.clientY, h: main.hit(...pos(e)), yaw: main.yawTo, pitch: main.pitchTo, seen: new Set(), mv: false }; };
-main.cv.onpointermove = e => { if (!sel) return; const dx = e.clientX - sel.x, dy = e.clientY - sel.y; if (Math.hypot(dx, dy) > 9) sel.mv = true; if (!sel.mv) return; if (hints.has('rot') || over && Q.type !== 'pattern') { main.yawTo = sel.yaw - dx * .011; main.pitchTo = clamp(sel.pitch + dy * .008, .12, 1.35); main.dirty = true; } else { if (sel.h && !sel.seen.has(sel.h[0])) { sel.seen.add(sel.h[0]); mark(sel.h, true); } const h = main.hit(...pos(e)); if (h && !sel.seen.has(h[0])) { sel.seen.add(h[0]); mark(h, true); } } };
+main.cv.onpointermove = e => { if (!sel) return; const dx = e.clientX - sel.x, dy = e.clientY - sel.y; if (Math.hypot(dx, dy) > 9) sel.mv = true; if (!sel.mv) return; if (hints.has('rot') || over) { main.ease = null; main.yawTo = sel.yaw - dx * .011; main.pitchTo = clamp(sel.pitch + dy * .008, 0, Math.PI / 2); main.dirty = true; } else { if (sel.h && !sel.seen.has(sel.h[0])) { sel.seen.add(sel.h[0]); mark(sel.h, true); } const h = main.hit(...pos(e)); if (h && !sel.seen.has(h[0])) { sel.seen.add(h[0]); mark(h, true); } } };
 main.cv.onpointerup = () => { if (sel && sel.mv && hints.has('rot') && $('tip').textContent !== Q.tip) $('tip').hidden = true; if (sel && !sel.mv && sel.h) mark(sel.h); sel = null; }; main.cv.onpointercancel = () => { sel = null; };
-$('mark').onclick = () => { marks = 0; notes = {}; main.vox.forEach(v => { v.m = 0; }); main.dirty = true; $('mark').hidden = true; if (Q.views) drawViews(); sfx.key(); };
+$('mark').onclick = () => { marks = 0; main.vox.forEach(v => { v.m = 0; }); main.dirty = true; $('mark').hidden = true; sfx.key(); };
 $('tools').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (e.detail) b.blur(); tool(b.dataset.t); };
 const tool = t => {
-  const b = $('tools').querySelector(`[data-t=${t}]`); if (!b) return; sfx.tool();
-  if (!over) { hints.add(t); b.querySelector('.cost')?.remove(); }
-  if (t === 'tip') { $('tip').textContent = Q.tip; $('tip').hidden = !$('tip').hidden; }
-  if (t === 'rot') { const on = !b.classList.contains('on'); b.classList.toggle('on', on); if (on) { main.yawTo = YAW + Math.PI / 2; if (!over) { $('tip').textContent = '在方塊上左右拖曳，可以轉到任何角度。'; $('tip').hidden = false; } } else { main.yawTo = YAW; main.pitchTo = PITCH; $('tip').hidden = true; } }
-  if (t === 'lay') { main.exTo = main.exTo ? 0 : 1; b.classList.toggle('on', !!main.exTo); }
-  main.dirty = true;
+  const b = $('tools').querySelector(`[data-t=${t}]`); if (!b || over) return; sfx.tool(); hints.add(t); b.querySelector('.cost')?.remove();
+  if (t === 'tip') { const shown = !$('tip').hidden && $('tip').textContent === Q.tip; $('tip').textContent = Q.tip; $('tip').hidden = shown; }
+  if (t === 'rot') { const on = !b.classList.contains('on'); b.classList.toggle('on', on); (Q.opts ? tiles : [main]).forEach(s => { s.yawTo = YAW + (on ? Math.PI / 2 : 0); s.pitchTo = PITCH; s.dirty = true; }); if (on) $('tip').textContent = Q.opts ? '在圖上拖曳，全部會一起轉。往下拖可以轉到正上方。' : '在方塊上左右拖曳，可以轉到任何角度。'; $('tip').hidden = !on; }
+  if (t === 'lay') { main.exTo = main.exTo ? 0 : 1; main.dirty = true; b.classList.toggle('on', !!main.exTo); }
 };
 $('say').onclick = () => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance($('ask').textContent); u.lang = 'zh-TW'; u.rate = .9; speechSynthesis.speak(u); } catch (e) { } };
 
 /* 輸入 */
 $('keys').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="brick" data-k="${n}">${n}</button>`).join('') + `<button class="brick del" data-k="del" aria-label="刪除">${ICON.del}</button>` + [6, 7, 8, 9].map(n => `<button class="brick" data-k="${n}">${n}</button>`).join('') + '<button class="brick zero" data-k="0">0</button><button class="brick ok" data-k="ok">確定</button>';
-const press = k => { if (over || Q.pick) return; wake(); if (k === 'ok') return val && check(+val); sfx.key(); buzz(5); $('num').className = ''; $('msg').textContent = Q.unit; val = k === 'del' ? val.slice(0, -1) : (val + k).replace(/^0+(?=\d)/, '').slice(0, 5); $('num').textContent = val; };
+const press = k => { if (over || Q.pick || Q.opts) return; wake(); if (k === 'ok') return val && check(+val); sfx.key(); buzz(5); $('num').className = ''; $('msg').textContent = '個'; val = k === 'del' ? val.slice(0, -1) : (val + k).replace(/^0+(?=\d)/, '').slice(0, 5); $('num').textContent = val; };
 $('keys').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); if (e.button) return; b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 90); press(b.dataset.k); });
 $('keys').onclick = e => { const b = e.target.closest('button'); if (b && !e.detail) press(b.dataset.k); };
 $('picks').onclick = e => { const b = e.target.closest('button'); if (b && !over) check(+b.dataset.v, b); };
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (!$('sum').hidden) { if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); $('sum').querySelector('.go')?.click(); } return; }
-  if (mode !== 'play') return; if (/^\d$/.test(e.key)) document.activeElement?.blur(); const b = document.activeElement;
-  if (/^\d$/.test(e.key)) { if (Q.pick) { const p = $('picks').children[+e.key - 1]; p && !p.disabled && p.click(); } else { press(e.key); flash(e.key); } }
+  if (mode !== 'play') return; if (/^\d$/.test(e.key)) document.activeElement?.blur(); const b = document.activeElement, abc = 'abcd'.indexOf(e.key.toLowerCase());
+  if (Q.opts && !over && (abc >= 0 || /^[1-4]$/.test(e.key))) { const p = $('opts').children[abc >= 0 ? abc : +e.key - 1]; if (!p.hidden && !p.disabled) check(+p.dataset.v, p); }
+  else if (/^\d$/.test(e.key)) { if (Q.pick) { const p = $('picks').children[+e.key - 1]; p && !p.disabled && p.click(); } else { press(e.key); flash(e.key); } }
   else if (e.key === 'Backspace') { e.preventDefault(); press('del'); flash('del'); }
-  else if (e.key === 'Enter' && !e.repeat) { if (b && b !== document.body && b.id !== 'next' && b.tagName === 'BUTTON') return; e.preventDefault(); if (over) next(); else { press('ok'); flash('ok'); } }
+  else if (e.key === 'Enter' && !e.repeat) { if (b && b !== document.body && b.id !== 'next' && b.tagName === 'BUTTON' && !over) return; e.preventDefault(); if (over) next(); else { press('ok'); flash('ok'); } }
   else if (e.key === 'Escape') $('back').click();
 });
 const flash = k => { const b = $('keys').querySelector(`[data-k="${k}"]`); if (b) { b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 90); } };
 
 /* 判定 */
-const mid = () => { const r = $('stage').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+const mid = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 const check = (v, b) => {
-  if (v !== Q.ans) {
-    miss++; combo = 0; bar(); sfx.bad(); buzz([30, 40, 30]); again($('stage'), 'shake');
-    if (b) { b.disabled = true; $('msg').textContent = Q.type === 'which' ? '再數一次看看' : v > Q.ans ? '太多了，再數一次' : '太少了，再數一次'; if (Q.type === 'which') return finish(false); }
-    else { again($('num'), 'bad'); val = ''; const far = Math.abs(v - Q.ans); $('msg').textContent = far === 1 ? `只差 1 ${Q.unit}！` : v > Q.ans ? `${v} 太多了` : `${v} 太少了`; $('num').textContent = ''; }
-    $('give').hidden = miss < 2; return;
+  if (v === Q.ans) return finish(true);
+  miss++; combo = 0; bar(); sfx.bad(); buzz([30, 40, 30]);
+  if (Q.opts) { // 直接指出哪個方向不一樣
+    b.disabled = true; again($('opts'), 'shake'); const bad = Q.opts[v].bad; $('views').querySelectorAll('figure').forEach((f, i) => { f.classList.remove('no'); void f.offsetWidth; f.classList.toggle('no', bad.includes(i)); });
+    $('msg').textContent = `${'ABCD'[v]} ${bad.map(i => VN[i]).join('、')}不一樣`;
+  } else {
+    again($('stage'), 'shake'); const far = Math.abs(v - Q.ans);
+    if (b) { b.disabled = true; $('msg').textContent = v > Q.ans ? '太多了，再數一次' : '太少了，再數一次'; }
+    else { again($('num'), 'bad'); val = ''; $('num').textContent = ''; $('msg').textContent = far === 1 ? '只差 1 個！' : v > Q.ans ? `${v} 太多了` : `${v} 太少了`; }
   }
-  finish(true);
+  $('give').hidden = miss < 2;
 };
 $('give').onclick = () => finish(false);
 const finish = ok => {
-  over = true; const me = ++run, sec = Math.max(1, Math.round((performance.now() - t0) / 1000)), n = ok ? Math.max(1, 3 - miss - hints.size) : 0, old = st(L, I), [cx, cy] = mid();
+  over = true; const me = ++run, sec = Math.max(1, Math.round((performance.now() - t0) / 1000)), n = ok ? Math.max(1, 3 - miss - hints.size) : 0, old = st(L, I), tile = Q.opts && $('opts').children[Q.ans], [cx, cy] = mid(tile || $('stage'));
   run10.n++; run10.t += sec;
   if (ok) {
-    combo++; run10.ok++; if (n === 3) run10.first++; run10.combo = Math.max(run10.combo, combo); S.best = Math.max(S.best, combo);
-    if (starsOf(old) < n) S.s[L] = S.s[L].slice(0, I) + n + S.s[L].slice(I + 1);
+    combo++; run10.ok++; run10.combo = Math.max(run10.combo, combo); S.best = Math.max(S.best, combo); if (starsOf(old) < n) setSt(L, I, n);
     const pts = Math.round((n * 40 + Math.max(0, 60 - sec) + (L + 1) * 10) * (1 + Math.min(combo - 1, 10) * .1)); S.sc += pts;
-    sfx.good(combo); buzz([12, 30, 20]); ring(cx, cy, LV[L].c, 320); burst(cx, cy, 30 + Math.min(combo, 10) * 7, [LV[L].c, TWO[L], '#ffffff', '#dd2b2b'], 1 + Math.min(combo, 8) * .05); again($('stage'), 'shake');
+    sfx.good(combo); buzz([12, 30, 20]); ring(cx, cy, LV[L].c, 320); burst(cx, cy, 30 + Math.min(combo, 10) * 7, [LV[L].c, TWO[L], '#ffffff', '#dd2b2b'], 1 + Math.min(combo, 8) * .05); if (!tile) again($('stage'), 'shake');
     const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+' + pts; p.style.left = cx + 'px'; p.style.top = cy + 'px'; document.body.append(p); setTimeout(() => p.remove(), 950);
+  } else if (!old) setSt(L, I, 4);
+  save(); bar(); if (ok && combo > 1) again($('combo'), 'pop'); $('tip').hidden = $('mark').hidden = $('coach').hidden = true; $('tools').innerHTML = '';
+  if (tile) { tile.disabled = false; tile.classList.add('hit'); $('opts').classList.add('end'); $('views').querySelectorAll('.no').forEach(f => f.classList.remove('no')); $('msg').textContent = ''; $('give').hidden = true; }
+  // 選立體圖：先讓選中的圖亮一下，再切到驗證畫面
+  setTimeout(() => {
+    if (run !== me) return;
+    $('play').classList.remove('vm'); $('pad').hidden = true; $('res').hidden = false; tiles.forEach(s => { s.on = false; });
+    $('rs').innerHTML = ok ? [0, 1, 2].map(k => star(k < n, 'in', 60 + k * 150)).join('') + `<span>${n === 3 && sec <= 10 ? '神速！' : n === 3 ? '完美！' : '答對了！'} ${sec} 秒</span>` : `<span style="margin:0">答案是 ${tile ? 'ABCD'[Q.ans] : Q.ans + ' 個'}</span>`;
+    if (ok) for (let k = 0; k < n; k++) setTimeout(() => run === me && sfx.star(k), 140 + k * 150);
     if (n === 3) { $('maru').removeAttribute('hidden'); again($('maru'), 'go'); }
-  } else if (!old) S.s[L] = S.s[L].slice(0, I) + '4' + S.s[L].slice(I + 1);
-  save(); bar(); if (ok && combo > 1) again($('combo'), 'pop');
-  $('tip').hidden = $('mark').hidden = $('coach').hidden = true; $('pad').hidden = true; $('res').hidden = false;
-  $('rs').innerHTML = ok ? [0, 1, 2].map(k => star(k < n, 'in', 120 + k * 150)).join('') + `<span>${n === 3 && sec <= 10 ? '神速！' : n === 3 ? '完美！' : '答對了！'} ${sec} 秒</span>` : `<span style="margin:0">答案是 ${Q.pick ? Q.pick.find(p => p.v === Q.ans).s : Q.ans}${Q.type === 'which' ? '' : ' ' + Q.unit}</span>`;
-  if (ok) for (let k = 0; k < n; k++) setTimeout(() => run === me && sfx.star(k), 200 + k * 150);
-  $('why').textContent = Q.why; $('next').textContent = I % 10 === 9 ? '看成績' : '下一題'; $('next').classList.remove('beat'); $('next').focus({ preventScroll: true });
-  setTimeout(() => run === me && reveal(me), ok ? (n === 3 ? 620 : 420) : 150);
+    $('why').textContent = Q.why; $('next').textContent = I % 10 === 9 ? '看成績' : '下一題'; $('next').classList.remove('beat'); $('next').focus({ preventScroll: true });
+    if (tile) proof(me); else setTimeout(() => run === me && reveal(me), ok ? (n === 3 ? 620 : 420) : 150);
+  }, tile ? 480 : 0);
 };
-/* 答案演示：把方塊拆開一個一個數 */
+/* 演示一：轉到上、前、右三個方向，逐一對上三視圖 */
+const proof = me => {
+  drawViews(true); main.cv.style.visibility = ''; const h = $('views').offsetHeight; main.pad = [h + 18, 16, 40, 16]; main.load(Q.vox, Q.plates); main.front = 0; main.ease = .17;
+  main.yaw = main.yawTo = Q.turned ? YAW - Math.PI / 2 : YAW; const F = [...$('views').querySelectorAll('figure')], Z = [[0, Math.PI / 2], [0, 0], [Math.PI / 2, 0]];
+  const look = (y, p) => { main.yawTo = y; main.pitchTo = p; main.dirty = true; }, at = (ms, f) => setTimeout(() => run === me && !(sel && sel.mv) && f(), ms);
+  Z.forEach((z, i) => { at(650 + i * 1050, () => { look(...z); sfx.tool(); }); at(1180 + i * 1050, () => { F[i].classList.add('yes'); sfx.marimba(5 + i * 2, .34); const now = performance.now(); main.vox.forEach(v => { v.f = now; }); main.dirty = true; }); });
+  at(650 + 3 * 1050, () => { look(YAW, PITCH); sfx.marimba(12, .32); sfx.marimba(14, .3, .08); $('next').classList.add('beat'); });
+};
+/* 演示二：把方塊一層層拆開，一個一個數 */
 const reveal = me => {
-  const now = performance.now(); main.vox.forEach(v => { v.m = 0; }); $('tools').innerHTML = ''; main.pad = [Math.min(104, main.h * .24), 16, 16, 16];
-  const id = v => v.join ? v.slice(0, 3).join() : [v.x, v.y, v.z].join(); let list, wait = 380;
-  if (Q.swap) { if (Q.views) { $('views').className = 'done'; $('views').querySelectorAll('.g').forEach(g => { const n = g.style.gridTemplateColumns.match(/\d+/)[0]; g.style.setProperty('--w', '13px'); g.style.gridTemplateColumns = `repeat(${n},13px)`; }); $('views').querySelectorAll('button').forEach(b => { b.textContent = ''; }); main.cv.style.visibility = ''; } main.load(Q.swap.vox, Q.swap.plates, { drop: true }); list = main.vox.slice(); wait = 760; }
-  else if (Q.add) { if (Q.type === 'ghost') main.vox.forEach(v => { v.st = 2; }); list = main.load(Q.add.map(c => [...c, 0]), null, { drop: true, base: 1, keep: true }); if (Q.type === 'ghost') { if (/相差/.test(Q.ask)); else list = main.vox.slice(); } wait = 760; }
-  else if (Q.hi) { const h = new Set(Q.hi.map(id)); main.vox.forEach(v => { v.st = h.has(id(v)) ? 0 : 2; }); list = main.vox.filter(v => !v.st); if (/paint|drillP/.test(Q.type)) main.exTo = 1; }
-  else { list = main.vox.slice(); if (/^(count|drill)$/.test(Q.type)) main.exTo = 1; else main.exTo = 0; if (/^(which|diff)$/.test(Q.type)) { main.tags = [0, 1].map(c => list.filter(v => v.c === c).length); main.pad[2] = 46; } }
-  if (!main.exTo && !/pattern|views/.test(Q.type) && !Q.views && Q.type !== 'pp') main.yawTo = YAW + ({ ghost: .5, hidden: .5, diag: .95 }[Q.type] || 0), main.pitchTo = Q.type === 'diag' ? .3 : PITCH;
-  main.sums = /^(count|drill|drillP|paint|paintx)$/.test(Q.type) ? Array.from({ length: main.top }, (_, z) => list.filter(v => v.z === z).length) : null;
-  list.sort((a, b) => a.c * (Q.type === 'which' || Q.type === 'diff' ? 1 : 0) - b.c * (Q.type === 'which' || Q.type === 'diff' ? 1 : 0) || a.z - b.z || a.y - b.y || a.x - b.x);
-  main.dirty = true; const n = list.length, dur = clamp(n * 60, 420, 1500), T = $('tally'), show = Q.type !== 'which'; T.hidden = !show; T.className = Q.views ? 'side' : ''; T.textContent = show ? '0' : '';
-  let i = 0, note = 0, begin = now + wait; const step = t => {
+  main.vox.forEach(v => { v.m = 0; }); main.pad = [Math.min(104, main.h * .24), 16, 16, 16]; main.yawTo = YAW; main.pitchTo = PITCH;
+  const list = main.vox.slice(), begin = performance.now() + 380;
+  if (Q.tags) { main.tags = Q.tags; main.pad[2] = 46; main.exTo = 0; } else { main.exTo = 1; main.sums = Array.from({ length: main.top }, (_, z) => list.filter(v => v.z === z).length); }
+  list.sort((a, b) => a.c - b.c || a.z - b.z || a.y - b.y || a.x - b.x);
+  main.dirty = true; const n = list.length, dur = clamp(n * 60, 420, 1500), T = $('tally'); T.hidden = false; T.textContent = 0;
+  let i = 0, note = 0; const step = t => {
     if (run !== me) return; const want = clamp(Math.ceil((t - begin) / dur * n), 0, n), was = i;
-    while (i < want) { const v = list[i++]; v.f = v.f > t - 100 ? v.f : t; }
-    if (i > was) { main.dirty = true; if (show) T.textContent = Math.round(Q.ans * i / n); if (t - note > 52) { note = t; sfx.marimba(Math.floor(i / n * 14), .22); } }
+    while (i < want) list[i++].f = t;
+    if (i > was) { main.dirty = true; T.textContent = i; if (t - note > 52) { note = t; sfx.marimba(Math.floor(i / n * 14), .22); } }
     if (i < n) return requestAnimationFrame(step);
-    if (show) { T.textContent = Q.ans; again(T, 'pop'); if (Q.views) T.classList.add('side'); } sfx.marimba(15, .34); sfx.marimba(17, .3, .07); $('next').classList.add('beat');
+    again(T, 'pop'); sfx.marimba(15, .34); sfx.marimba(17, .3, .07); $('next').classList.add('beat');
   }; requestAnimationFrame(step);
 };
 const next = () => { if (!over) return; sfx.key(); if (I % 10 === 9) return summary(); ask(I + 1); };
@@ -859,14 +825,14 @@ $('next').onclick = next; $('back').onclick = () => { sfx.key(); go('map'); };
 
 /* 關卡成績與證書 */
 const summary = () => {
-  run++; const s = Math.floor(I / 10) * 10, a = Array.from({ length: 10 }, (_, k) => starsOf(st(L, s + k))), t = a.reduce((x, y) => x + y, 0), end = I === 99, r = run10;
-  $('sum').innerHTML = `<div class="card paper"><h2>第 ${s / 10 + 1} 關${t === 30 ? '滿分' : '完成'}</h2><p>${LV[L].name}，${t}/30 顆星</p><div class="stars">${a.map((v, k) => `<div class="col">${[3, 2, 1].map(n => star(n <= v, 'in', k * 60 + n * 40)).join('')}</div>`).join('')}</div><dl><div><dt>答對</dt><dd>${r.ok}/${r.n}</dd></div><div><dt>最長連對</dt><dd>${r.combo}</dd></div><div><dt>平均秒數</dt><dd>${Math.round(r.t / Math.max(1, r.n))}</dd></div></dl><div class="row"><button class="brick" id="s1">題目列表</button><button class="brick go" id="s2">${end ? (doneN(L) === 100 ? '領證書' : L < 8 ? '下個難度' : '題目列表') : '下一關'}</button></div>${t === 30 ? '<div class="stamp">滿分<br>30</div>' : ''}</div>`;
+  run++; const s = Math.floor(I / 10) * 10, a = Array.from({ length: 10 }, (_, k) => starsOf(st(L, s + k))), t = a.reduce((x, y) => x + y, 0), end = I === N - 1, r = run10;
+  $('sum').innerHTML = `<div class="card paper"><h2>第 ${s / 10 + 1} 關${t === 30 ? '滿分' : '完成'}</h2><p>${LV[L].name}${S.M === 'v' ? '選立體圖' : '算總數'}，${t}/30 顆星</p><div class="stars">${a.map((v, k) => `<div class="col">${[3, 2, 1].map(n => star(n <= v, 'in', k * 60 + n * 40)).join('')}</div>`).join('')}</div><dl><div><dt>答對</dt><dd>${r.ok}/${r.n}</dd></div><div><dt>最長連對</dt><dd>${r.combo}</dd></div><div><dt>平均秒數</dt><dd>${Math.round(r.t / Math.max(1, r.n))}</dd></div></dl><div class="row"><button class="brick" id="s1">題目列表</button><button class="brick go" id="s2">${end ? (doneN(L) === N ? '領證書' : L < 8 ? '下個難度' : '題目列表') : '下一關'}</button></div>${t === 30 ? '<div class="stamp">滿分<br>30</div>' : ''}</div>`;
   $('sum').hidden = false; sfx.fan(); buzz([20, 40, 20, 40, 60]); party(t === 30 ? 3 : 2);
-  $('s1').onclick = () => go('map'); $('s2').onclick = () => { if (!end) { $('sum').hidden = true; run10 = { ok: 0, first: 0, t: 0, combo: combo, n: 0 }; return ask(I + 1); } if (doneN(L) === 100) return diploma(); if (L < 8) { L++; body(L); } go('map'); }; $('s2').focus();
+  $('s1').onclick = () => go('map'); $('s2').onclick = () => { if (!end) { $('sum').hidden = true; run10 = fresh(combo); return ask(I + 1); } if (doneN(L) === N) return diploma(); if (L < 8) { L++; body(L); } go('map'); }; $('s2').focus();
 };
 const party = n => { for (let k = 0; k < n; k++) setTimeout(() => { burst(innerWidth * (.2 + Math.random() * .6), innerHeight * (.2 + Math.random() * .3), 60, LV.slice(0, 8).map(l => l.c), 1.2); }, k * 260); };
 const diploma = () => {
-  $('sum').innerHTML = `<div class="card paper" style="padding-top:44px"><h2>${LV[L].name}<br>畢業證書</h2><p style="margin:18px 0">100 題全部完成，<br>共得到 ${starN(L)}/300 顆星。</p><div class="stamp" style="position:static;margin:0 auto 24px">全部<br>過關</div><div class="row"><button class="brick" id="s1">題目列表</button>${L < 8 ? '<button class="brick go" id="s2">升上' + LV[L + 1].name + '</button>' : '<button class="brick go" id="s2">回首頁</button>'}</div></div>`;
+  $('sum').innerHTML = `<div class="card paper" style="padding-top:44px"><h2>${LV[L].name}<br>畢業證書</h2><p style="margin:18px 0">${MODES[S.M][0]}<br>${N} 題全部完成，得到 ${starN(L)}/${N * 3} 顆星。</p><div class="stamp" style="position:static;margin:0 auto 24px">全部<br>過關</div><div class="row"><button class="brick" id="s1">題目列表</button>${L < 8 ? '<button class="brick go" id="s2">升上' + LV[L + 1].name + '</button>' : '<button class="brick go" id="s2">回首頁</button>'}</div></div>`;
   $('sum').hidden = false; sfx.fan(); party(5); $('s1').onclick = () => go('map'); $('s2').onclick = () => { if (L < 8) { L++; body(L); go('map'); } else go('home'); };
 };
 
@@ -874,8 +840,8 @@ const diploma = () => {
 const snd = () => document.querySelectorAll('.snd').forEach(b => { b.innerHTML = S.mute ? ICON.off : ICON.on; b.setAttribute('aria-pressed', !S.mute); });
 document.querySelectorAll('.snd').forEach(b => { b.onclick = () => { wake(); S.mute = !S.mute; save(); snd(); sfx.key(); }; }); snd();
 
-const boot = d => { if (d && d.mode === 'play' && LV[d.L] && d.I >= 0 && d.I < 100) start(d.L, d.I); else if (d && d.mode === 'map' && LV[d.L]) { L = d.L; body(L); go('map'); } else go('home'); };
-try { window.claude?.hot?.snapshot(() => ({ mode, L, I })); } catch (e) { }
+const boot = d => { if (d && d.mode === 'play' && LV[d.L] && d.I >= 0 && d.I < N) { S.M = d.M === 'c' ? 'c' : 'v'; start(d.L, d.I); } else if (d && d.mode === 'map' && LV[d.L]) { S.M = d.M === 'c' ? 'c' : 'v'; L = d.L; body(L); go('map'); } else go('home'); };
+try { window.claude?.hot?.snapshot(() => ({ mode, M: S.M, L, I })); } catch (e) { }
 window.claude?.hot?.ready ? (go('home'), window.claude.hot.ready(d => d && d.mode && d.mode !== 'home' && boot(d))) : boot(window.claude?.hot?.data);
 }
 </script>
